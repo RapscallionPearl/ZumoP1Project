@@ -1,0 +1,21 @@
+display.cpp - text-based flowchart
+
+printoled(line1, line2)
+  +--> Clear OLED
+  +--> Print line1 on row 1
+  +--> Print line2 on row 2
+
+oledSelectMovement()
+  +--> chosenCommand == 0: display Forward
+  +--> chosenCommand == 1: display Backward
+  +--> chosenCommand == 2: display Turn
+  +--> chosenCommand == 3: display Angle 90, wait 1500 ms
+
+oledSelectParameter()
+  +--> If chosenCommand == 2: display selected angle
+  +--> Otherwise: display selected distance
+
+oledMovmentInfo()
+  +--> If chosenCommand == 3:
+         +--> Read current turn angle
+         +--> Display live angle

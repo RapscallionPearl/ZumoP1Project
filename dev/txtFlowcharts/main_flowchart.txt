@@ -1,0 +1,20 @@
+main.cpp - text-based flowchart
+
+START
+  |
+  v
+setup()
+  +--> Start Serial at 115200 baud
+  +--> Clear OLED
+  +--> Display "Zumo Ready"
+  +--> turnSensorSetup()
+  +--> Wait 500 ms
+  |
+  v
+loop() repeats
+  +--> stage == 0: selectMovement()
+  +--> stage == 1: selectParameter()
+  +--> stage == 2: countdown(), then executeMovement()
+  +--> stage == 3: countdown(), then executeMovement()
+  +--> Wait 20 ms
+  +--> Repeat loop()

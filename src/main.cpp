@@ -1,0 +1,76 @@
+#include <Arduino.h>
+#include "globals.h"
+#include "gyro.h"
+#include "movement.h"
+#include "sound.h"
+
+// Hardware objects used by the rest of the program.
+Zumo32U4Encoders encoders;
+Zumo32U4IMU imu;
+Zumo32U4OLED oled;
+Zumo32U4Buzzer buzzer;
+Zumo32U4ButtonA buttonA;
+Zumo32U4Motors motors;
+Zumo32U4ButtonC buttonC;
+
+int movementCommand = 0;
+int movementParameter = 0;
+
+// Menu and movement limits.
+const int countJump = 100;
+const int maxDist = 100;
+const int maxAngle = 359;
+
+// State-machine variables: stage controls the current program phase and
+// chosenCommand stores the selected movement type.
+int stage = 0;
+int chosenCommand = 0;
+
+// Initializes serial communication, the display, and the gyro sensor.
+void setup()
+{
+    Serial.begin(115200);
+
+    oled.clear();
+    oled.print(F("Zumo Ready"));
+
+    turnSensorSetup();
+
+    delay(500);
+}
+
+// Runs the menu and movement state machine repeatedly.
+void loop()
+{
+    switch(stage)
+    {
+        case 0:
+            // Select forward, backward, or turn.
+            selectMovement();
+            break;
+
+        case 1:
+            // Select the distance or angle.
+            selectParameter();
+            break;
+
+        case 2:
+            // Count down, then execute a normal movement.
+            countdown();
+            executeMovement();
+            break;
+        
+        case 3:
+            // Count down, then execute the fixed-angle test.
+            countdown();
+            executeMovement();
+            break;
+        case 4:
+            // Count down, then execute the proximity test.
+            countdown();
+            executeMovement();
+            break;
+    }
+
+    delay(20);
+}

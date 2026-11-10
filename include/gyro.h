@@ -1,0 +1,27 @@
+#pragma once
+#include "globals.h"
+#include <Arduino.h>
+
+// Initializes and calibrates the gyro sensor.
+void turnSensorSetup();
+
+// Resets the accumulated turn angle.
+void turnSensorReset();
+
+// Reads a new gyro sample and updates the accumulated angle.
+void turnSensorUpdate();
+
+// Returns the current turn angle as whole degrees.
+uint32_t getTurnAngleInDegrees();
+
+// Returns the current turn angle as a floating-point degree value.
+float getTurnAngleDegreesFloat();
+
+// Returns the current turn rate in degrees per second.
+float getTurnRateDPS();
+
+// Returns the measured gyro offset.
+int16_t getGyroOffset();
+
+// Turns the robot to a target angle using PID control.
+void turnToAnglePID(int targetAngle);

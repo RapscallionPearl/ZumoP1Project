@@ -1,0 +1,48 @@
+NavSystem/Navigation.cpp - text-based flowchart
+
+distanceToTarget()
+  +--> Read target and current position
+  +--> Calculate X and Y differences
+  +--> Return straight-line distance
+
+recordMeasuredMovement()
+  +--> Read encoder distance
+  +--> If distance is non-zero:
+         +--> navigationRepository.recordMovement(distance, 0)
+         +--> resetEncoders()
+
+navigationStart(target)
+  +--> Store target
+  +--> Reset encoders
+  +--> Set active = true
+
+navigationUpdate()
+  +--> If inactive: return
+  +--> Calculate turn to target
+  +--> If turn is needed:
+  |      +--> Stop motors
+  |      +--> Save old orientation
+  |      +--> turnToAnglePID(turn)
+  |      +--> Read measured gyro turn
+  |      +--> Update repository orientation
+  |      +--> Reset encoders and return
+  +--> Calculate distance to target
+  +--> If distance <= 1 cm: navigationStop()
+  +--> Otherwise:
+         +--> recordMeasuredMovement()
+         +--> Calculate and constrain motor command
+         +--> Drive both motors forward
+
+navigationStop()
+  +--> If active: recordMeasuredMovement()
+  +--> Stop motors
+  +--> Set active = false
+
+navigationIsActive()
+  +--> Return active
+
+navigateToTarget(target)
+  +--> navigationStart(target)
+  +--> While active:
+         +--> navigationUpdate()
+         +--> Wait 5 ms
