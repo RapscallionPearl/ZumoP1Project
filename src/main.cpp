@@ -32,7 +32,7 @@ int chosenCommand = 0;
 const SteeringCommand steeringPlan[2] =
 {
     {SteeringCommandType::Turn, 0},
-    {SteeringCommandType::Forward, 90}
+    {SteeringCommandType::Forward, 30},
 };
 
 bool steeringPlanCompleted = false;

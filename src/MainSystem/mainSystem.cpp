@@ -1,13 +1,13 @@
 #include "mainSystem.h"
-
 #include "globals.h"
 #include "movement.h"
 #include <Arduino.h>
 
 namespace
 {
-    // Checks the limits before any command is started so a bad route cannot
-    // leave the robot partway through an otherwise valid command sequence.
+    // Checks the limits before any command is started to 
+    // that ensure a bad route cannot leave the robot partway
+    //through an otherwise valid command sequence.
     bool isValidCommand(const SteeringCommand& command)
     {
         switch(command.type)

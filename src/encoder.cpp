@@ -8,11 +8,12 @@ float getDistance()
     int countsL = encoders.getCountsLeft();
     int countsR = encoders.getCountsRight();
 
-    // Convert encoder counts to distance using 1009 counts per revolution and
-    // the wheel circumference, then average the two wheel distances.
-    // the left wheel is slightly short so the correct count is not correct yet TODO - fix precision
-    float distL = countsL * wheelCirc / 1023.80f;
-    float distR = countsR * wheelCirc / 1022.80f;
+    // Convert encoder counts to distance using 1025.80f counts per revolution
+    // and the wheel circumference, then average the two wheel distances.
+    // the exact counts per revolution have been modified by testing actual movement,
+    // it could be done better but this works for now. original value was 909.9f
+    float distL = countsL * wheelCirc / 1025.80f; 
+    float distR = countsR * wheelCirc / 1025.80f; 
 
     return (distL + distR) * 0.5f;
 }
