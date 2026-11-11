@@ -1,6 +1,7 @@
 #include "mainSystem.h"
 #include "globals.h"
 #include "movement.h"
+#include "display.h"
 #include <Arduino.h>
 
 namespace
@@ -82,6 +83,10 @@ bool runSteeringCommands(
         }
 
         movementParameter = commands[i].value;
+        oledShowSequenceCommand(
+            commands[i].type,
+            commands[i].value,
+            commandCount - i - 1);
         executeMovement();
     }
 

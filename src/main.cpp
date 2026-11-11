@@ -29,10 +29,12 @@ int stage = 0;
 int chosenCommand = 0;
 
 // Replace this list with the route the robot should follow at startup.
-const SteeringCommand steeringPlan[2] =
+const SteeringCommand steeringPlan[4] =
 {
     {SteeringCommandType::Turn, 0},
     {SteeringCommandType::Forward, 30},
+    {SteeringCommandType::Turn, 270},
+    {SteeringCommandType::Forward, 30}
 };
 
 bool steeringPlanCompleted = false;
@@ -57,6 +59,9 @@ void loop()
        buttonB.getSingleDebouncedPress())
     {
         buttonB.waitForRelease();
+        oled.clear();
+        oled.print(("Running", "Plan"));
+        delay(1000);
         countdown();
         runSteeringCommands(
             steeringPlan,
@@ -96,4 +101,12 @@ void loop()
     }
 
     delay(20);
+
+    if (steeringPlanCompleted)
+    {
+        oled.clear();
+        oled.print(("Plan","Completed"));
+        delay(1000);
+        steeringPlanCompleted = false;
+    }
 }

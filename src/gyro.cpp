@@ -149,16 +149,20 @@ void turnToAnglePID(int targetAngle)
 
     while(true)
     {
-        // Read the current angle and rate, and update the movement display.
+        // Read the current angle and turning rate from the gyro.
         float angle = getTurnAngleDegreesFloat();
         float rate = getTurnRateDPS();
-        oledMovmentInfo();
 
         // Calculate the shortest signed angular distance to the target.
         float error = targetAngle - angle;
 
+        // Normalize the error so the robot turns the shorter way around.
         while(error > 180) error -= 360;
         while(error < -180) error += 360;
+
+        // The display only needs the magnitude: it shows how many degrees
+        // remain, while the signed error below controls turn direction.
+        oledShowRemainingAngle(fabs(error));
 
         // Stop once the angle is close enough and the robot has nearly stopped
         // rotating, preventing an early stop while it is still overshooting.

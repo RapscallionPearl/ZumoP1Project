@@ -138,6 +138,10 @@ void executeMovement()
                 if(error <= 0)
                     break;
 
+                // The encoder distance is measured continuously. Display the
+                // difference between the requested and travelled distance.
+                oledShowRemainingDistance(error);
+
                 int cmd =
                     constrain(
                         error * 8.0f,
@@ -166,6 +170,10 @@ void executeMovement()
 
                 if(error <= 0)
                     break;
+
+                // getDistance() may be negative while reversing, so the
+                // absolute distance above is used before calculating error.
+                oledShowRemainingDistance(error);
 
                 int cmd =
                     constrain(
