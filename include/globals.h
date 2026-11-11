@@ -9,6 +9,7 @@ extern Zumo32U4IMU imu;
 extern Zumo32U4OLED oled;
 extern Zumo32U4Buzzer buzzer;
 extern Zumo32U4ButtonA buttonA;
+extern Zumo32U4ButtonB buttonB;
 extern Zumo32U4Motors motors;
 extern Zumo32U4ButtonC buttonC;
 

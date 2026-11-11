@@ -3,6 +3,7 @@
 #include "gyro.h"
 #include "movement.h"
 #include "sound.h"
+#include "mainSystem.h"
 
 // Hardware objects used by the rest of the program.
 Zumo32U4Encoders encoders;
@@ -10,6 +11,7 @@ Zumo32U4IMU imu;
 Zumo32U4OLED oled;
 Zumo32U4Buzzer buzzer;
 Zumo32U4ButtonA buttonA;
+Zumo32U4ButtonB buttonB;
 Zumo32U4Motors motors;
 Zumo32U4ButtonC buttonC;
 
@@ -25,6 +27,15 @@ const int maxAngle = 359;
 // chosenCommand stores the selected movement type.
 int stage = 0;
 int chosenCommand = 0;
+
+// Replace this list with the route the robot should follow at startup.
+const SteeringCommand steeringPlan[2] =
+{
+    {SteeringCommandType::Turn, 0},
+    {SteeringCommandType::Forward, 90}
+};
+
+bool steeringPlanCompleted = false;
 
 // Initializes serial communication, the display, and the gyro sensor.
 void setup()
@@ -42,6 +53,18 @@ void setup()
 // Runs the menu and movement state machine repeatedly.
 void loop()
 {
+    if(!steeringPlanCompleted &&
+       buttonB.getSingleDebouncedPress())
+    {
+        buttonB.waitForRelease();
+        countdown();
+        runSteeringCommands(
+            steeringPlan,
+            sizeof(steeringPlan) / sizeof(steeringPlan[0]));
+        steeringPlanCompleted = true;
+        return;
+    }
+
     switch(stage)
     {
         case 0:
