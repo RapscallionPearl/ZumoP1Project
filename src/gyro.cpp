@@ -5,15 +5,15 @@
 #include <math.h>
 #include "display.h"
 
-// Internal gyro state. The angle is stored in a fixed-point format so that
-// the accumulated value remains precise without using floating-point math.
+// Internal gyro state.
+//The angle is stored in a fixed-point format so that the accumulated value remains precise without using floating-point math.
 static uint32_t turnAngle = 0;
 static int16_t turnRate = 0;
 static int16_t gyroOffset = 0;
 static uint32_t gyroLastUpdate = 0;
 
-// Starts the gyro, calibrates its stationary offset, and prepares the angle
-// integration timer for the first measurement.
+// Starts the gyro, calibrates its stationary offset,
+// and prepares the angle integration timer for the first measurement.
 void turnSensorSetup()
 {
     // Initialize the I2C bus and configure the IMU for rotational sensing.
@@ -31,14 +31,13 @@ void turnSensorSetup()
 
     delay(500);
 
-    // Collect gyro samples while the robot is stationary so the average
-    // reading can be removed from future measurements.
+    // Collect gyro samples while the robot is stationary so the average reading can be removed from future measurements.
     int32_t total = 0;
 
-    for(uint16_t i = 0; i < 1024; i++)
+    for (uint16_t i = 0; i < 1024; i += 1)
     {
         // Wait until the IMU has produced a new gyro measurement.
-        while(!imu.gyroDataReady())
+        while (!imu.gyroDataReady())
         {
         }
 
@@ -47,7 +46,7 @@ void turnSensorSetup()
         total += imu.g.z;
 
         // Show calibration progress on the display.
-        if((i % 128) == 0)
+        if ((i % 128) == 0)
         {
             oled.gotoXY(0, 1);
             oled.print(i / 128);
@@ -75,12 +74,11 @@ void turnSensorReset()
     gyroLastUpdate = micros();
 }
 
-// Reads the latest gyro value and integrates the rotational rate over time
-// to update the accumulated turn angle.
+// Reads the latest gyro value and integrates the rotational rate over time to update the accumulated turn angle.
 void turnSensorUpdate()
 {
     // Wait for and read a fresh gyro measurement.
-    while(!imu.gyroDataReady())
+    while (!imu.gyroDataReady())
     {
     }
 
@@ -95,12 +93,13 @@ void turnSensorUpdate()
 
     gyroLastUpdate = now;
 
-    // Multiply angular rate by elapsed time and convert the sensor units
-    // into the fixed-point representation used by turnAngle.
-    int32_t d = (int32_t)turnRate * (int32_t)dt;
+    // Multiply angular rate by elapsed time and convert the sensor units into the fixed-point representation used by turnAngle.
+    int32_t d =
+        static_cast<int32_t>(turnRate) *
+        static_cast<int32_t>(dt);
 
     turnAngle +=
-        (int64_t)d *
+        static_cast<int64_t>(d) *
         14680064LL /
         17578125LL;
     
@@ -111,7 +110,7 @@ uint32_t getTurnAngleInDegrees()
 {
     turnSensorUpdate();
 
-    return (((uint32_t)turnAngle >> 16) * 360) >> 16;
+    return ((static_cast<uint32_t>(turnAngle) >> 16) * 360) >> 16;
 }
 
 // Returns the current turn angle as a floating-point value in degrees.
@@ -119,7 +118,7 @@ float getTurnAngleDegreesFloat()
 {
     turnSensorUpdate();
 
-    return ((float)turnAngle * 45.0f) /
+    return (static_cast<float>(turnAngle) * 45.0f) /
            536870912.0f;
 }
 
@@ -137,8 +136,7 @@ int16_t getGyroOffset()
     return gyroOffset;
 }
 
-// Turns the robot toward targetAngle using proportional and derivative
-// feedback based on the angle error and current turning rate.
+// Turns the robot toward targetAngle using proportional and derivative feedback based on the angle error and current turning rate.
 void turnToAnglePID(int targetAngle)
 {
     // Begin this turn at zero degrees and load the configured control limits.
@@ -147,7 +145,7 @@ void turnToAnglePID(int targetAngle)
     float speed = TURN_MAX_SPEED;
     float minSpeed = TURN_MIN_SPEED;
 
-    while(true)
+    while (true)
     {
         // Read the current angle and turning rate from the gyro.
         float angle = getTurnAngleDegreesFloat();
@@ -157,42 +155,50 @@ void turnToAnglePID(int targetAngle)
         float error = targetAngle - angle;
 
         // Normalize the error so the robot turns the shorter way around.
-        while(error > 180) error -= 360;
-        while(error < -180) error += 360;
+        while (error > 180)
+        {
+            error -= 360;
+        }
+        while (error < -180)
+        {
+            error += 360;
+        }
 
-        // The display only needs the magnitude: it shows how many degrees
-        // remain, while the signed error below controls turn direction.
+        // The display only needs the magnitude: it shows how many degrees remain, while the signed error below controls turn direction.
         oledShowRemainingAngle(fabs(error));
 
-        // Stop once the angle is close enough and the robot has nearly stopped
-        // rotating, preventing an early stop while it is still overshooting.
-        if(fabs(error) <= tolerence &&
+        // Stop once the angle is close enough and the robot has nearly stopped rotating
+        // to prevent an early stop while it is still overshooting.
+        if (fabs(error) <= tolerence &&
            fabs(rate) < 1.0f)
         {
             break;
         }
 
-        // Calculate the motor command from proportional angle correction and
-        // derivative damping based on the current turning rate.
+        // Calculate the motor command from proportional angle correction and derivative damping based on the current turning rate.
         float output =
             (TURN_KP * error) -
             (TURN_KD * rate);
 
-        int motorCmd = (int)output;
+        int motorCmd = static_cast<int>(output);
 
         // Limit the command to the configured maximum turning speed.
         motorCmd = constrain(
             motorCmd,
-            -(int)speed,
-             (int)speed);
+            -static_cast<int>(speed),
+             static_cast<int>(speed));
 
         // Ensure the motors receive enough power to overcome static friction.
-        if(abs(motorCmd) < minSpeed)
+        if (abs(motorCmd) < minSpeed)
         {
-            motorCmd =
-                (motorCmd >= 0)
-                    ? minSpeed
-                    : -minSpeed;
+            if (motorCmd >= 0)
+            {
+                motorCmd = minSpeed;
+            }
+            else
+            {
+                motorCmd = -minSpeed;
+            }
         }
 
         // Drive the motors in opposite directions to rotate in place.

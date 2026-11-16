@@ -7,7 +7,7 @@
 void bip()
 {
     // A buzzer tone can be enabled here if audible feedback is needed.
-    //buzzer.playNote(NOTE_A(4),20,15);
+    // buzzer.playNote(NOTE_A(4),20,15);
 
     delay(40);
 }

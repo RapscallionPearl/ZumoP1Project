@@ -23,18 +23,24 @@ const int countJump = 100;
 const int maxDist = 100;
 const int maxAngle = 359;
 
-// State-machine variables: stage controls the current program phase and
-// chosenCommand stores the selected movement type.
+// State-machine variables: stage controls the current program phase and chosenCommand stores the selected movement type.
 int stage = 0;
 int chosenCommand = 0;
 
 // Replace this list with the route the robot should follow at startup.
-const SteeringCommand steeringPlan[4] =
+const SteeringCommand steeringPlan[11] =
 {
-    {SteeringCommandType::Turn, 0},
-    {SteeringCommandType::Forward, 30},
+    {SteeringCommandType::Forward, 50},
     {SteeringCommandType::Turn, 270},
-    {SteeringCommandType::Forward, 30}
+    {SteeringCommandType::Forward, 30},
+    {SteeringCommandType::Turn, 90},
+    {SteeringCommandType::Backward, 30},
+    {SteeringCommandType::Turn, 180},
+    {SteeringCommandType::Turn, 90},
+    {SteeringCommandType::Backward, 30},
+    {SteeringCommandType::Turn, 90},
+    {SteeringCommandType::Backward, 20},
+    {SteeringCommandType::Turn, 180},
 };
 
 bool steeringPlanCompleted = false;
@@ -55,12 +61,12 @@ void setup()
 // Runs the menu and movement state machine repeatedly.
 void loop()
 {
-    if(!steeringPlanCompleted &&
+    if (!steeringPlanCompleted &&
        buttonB.getSingleDebouncedPress())
     {
         buttonB.waitForRelease();
         oled.clear();
-        oled.print(("Running", "Plan"));
+        oled.print("Plan");
         delay(1000);
         countdown();
         runSteeringCommands(
@@ -70,7 +76,7 @@ void loop()
         return;
     }
 
-    switch(stage)
+    switch (stage)
     {
         case 0:
             // Select forward, backward, or turn.
@@ -105,7 +111,7 @@ void loop()
     if (steeringPlanCompleted)
     {
         oled.clear();
-        oled.print(("Plan","Completed"));
+        oled.print("Completed");
         delay(1000);
         steeringPlanCompleted = false;
     }

@@ -19,8 +19,7 @@ namespace
     // True while the navigation system is allowed to control the motors.
     bool active = false;
 
-    // Calculates the straight-line distance from the stored position to the
-    // stored target using the Pythagorean theorem.
+    // Calculates the straight-line distance from the stored position to the stored target using the Pythagorean theorem.
     float distanceToTarget()
     {
         NavigationPoint target = navigationRepository.getTarget();
@@ -33,14 +32,13 @@ namespace
         return sqrt(x * x + y * y);
     }
 
-    // Reads the encoder distance since the previous reset and sends the
-    // measured forward movement to the repository. The repository applies the
-    // current orientation and updates the world-coordinate position.
+    // Reads the encoder distance since the previous reset and sends the measured forward movement to the repository.
+    // The repository applies the current orientation and updates the world-coordinate position.
     void recordMeasuredMovement()
     {
         float distance = getDistance();
 
-        if(fabs(distance) > 0.0f)
+        if (fabs(distance) > 0.0f)
         {
             navigationRepository.recordMovement(distance, 0.0f);
             resetEncoders();
@@ -59,27 +57,25 @@ void navigationStart(NavigationPoint target)
 void navigationUpdate()
 {
     // Do nothing if navigation has not been started or has been stopped.
-    if(!active)
+    if (!active)
     {
         return;
     }
     float turn = navigationRepository.getTurnToTarget();
 
-    // The robot must face the target before driving. The existing PID
-    // controller performs the physical turn.
-    if(fabs(turn) > TURN_TOLERANCE)
+    // The robot must face the target before driving. The existing PID controller performs the physical turn.
+    if (fabs(turn) > TURN_TOLERANCE)
     {
         motors.setSpeeds(0, 0);
 
         float oldOrientation =
             navigationRepository.getCurrentOrientation();
 
-        // turnToAnglePID uses a relative turn angle, so the repository's
-        // previous orientation is used as the reference for the new heading.
-        turnToAnglePID((int)turn);
+        // turnToAnglePID uses a relative turn angle,
+        //so the repository's previous orientation is used as the reference for the new heading.
+        turnToAnglePID(static_cast<int>(turn));
 
-        // Read the gyro's measured turn and update the repository instead of
-        // assuming that the requested turn was completed perfectly.
+        // Read the gyro's measured turn and update the repository instead of assuming that the requested turn was completed perfectly.
         float measuredTurn = getTurnAngleDegreesFloat();
         navigationRepository.updateOrientation(
             oldOrientation + measuredTurn);
@@ -90,19 +86,17 @@ void navigationUpdate()
 
     // Once the robot is facing the target, check whether it has arrived.
     float remaining = distanceToTarget();
-    if(remaining <= POSITION_TOLERANCE)
+    if (remaining <= POSITION_TOLERANCE)
     {
         navigationStop();
         return;
     }
 
-    // Save movement from the previous update before issuing the next motor
-    // command. The repository converts it into world coordinates.
+    // Save movement from the previous update before issuing the next motor command. The repository converts it into world coordinates.
     recordMeasuredMovement();
 
-    // Slow down as the robot approaches the target, while maintaining enough
-    // speed to keep the motors moving.
-    int motorCommand = (int)(remaining * 8.0f);
+    // Slow down as the robot approaches the target, while maintaining enough speed to keep the motors moving.
+    int motorCommand = static_cast<int>(remaining * 8.0f);
     motorCommand = constrain(
         motorCommand,
         NAVIGATION_MIN_SPEED,
@@ -115,7 +109,7 @@ void navigationUpdate()
 void navigationStop()
 {
     // Save movement made since the last update before stopping the motors.
-    if(active)
+    if (active)
     {
         recordMeasuredMovement();
     }
@@ -132,11 +126,10 @@ bool navigationIsActive()
 
 void navigateToTarget(NavigationPoint target)
 {
-    // This wrapper provides a simple blocking interface for callers that do
-    // not need to process sensors or other tasks during navigation.
+    // This wrapper provides a simple blocking interface for callers that do not need to process sensors or other tasks during navigation.
     navigationStart(target);
 
-    while(navigationIsActive())
+    while (navigationIsActive())
     {
         // A short delay prevents the loop from running unnecessarily fast.
         navigationUpdate();

@@ -6,12 +6,11 @@
 
 namespace
 {
-    // Checks the limits before any command is started to 
-    // that ensure a bad route cannot leave the robot partway
-    //through an otherwise valid command sequence.
+    // Checks the limits before any command is started to ensure that a bad route cannot leave the robot partway
+    // through an otherwise valid command sequence.
     bool isValidCommand(const SteeringCommand& command)
     {
-        switch(command.type)
+        switch (command.type)
         {
             case SteeringCommandType::Turn:
                 return command.value >= -maxAngle &&
@@ -38,23 +37,22 @@ bool runSteeringCommands(
     size_t commandCount)
 {
     // An empty plan is a valid no-op and does not require a command buffer.
-    if(commandCount == 0)
+    if (commandCount == 0)
     {
         return true;
     }
 
-    if(commands == nullptr)
+    if (commands == nullptr)
     {
         Serial.println(F("Steering command list is null"));
         stopMotors();
         return false;
     }
 
-    // Validate the complete plan first so execution cannot stop after only
-    // part of the route has been accepted.
-    for(size_t i = 0; i < commandCount; i++)
+    // Validate the complete plan first so execution cannot stop after only part of the route has been accepted.
+    for (size_t i = 0; i < commandCount; i += 1)
     {
-        if(!isValidCommand(commands[i]))
+        if (!isValidCommand(commands[i]))
         {
             Serial.print(F("Invalid steering command: "));
             Serial.println(i);
@@ -63,11 +61,11 @@ bool runSteeringCommands(
         }
     }
 
-    // Convert each plan entry into the command format used by the movement
-    // state machine, then execute it before advancing to the next entry.
-    for(size_t i = 0; i < commandCount; i++)
+    // Convert each plan entry into the command format used by the movement state machine,
+    // then execute it before advancing to the next entry.
+    for (size_t i = 0; i < commandCount; i += 1)
     {
-        switch(commands[i].type)
+        switch (commands[i].type)
         {
             case SteeringCommandType::Turn:
                 chosenCommand = 2;

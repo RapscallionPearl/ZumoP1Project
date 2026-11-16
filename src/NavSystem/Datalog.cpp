@@ -7,12 +7,12 @@ static constexpr float RAD_TO_DEGREES = 57.2957795f;
 
 static float normalizeAngle(float angle)
 {
-    while(angle > 180.0f)
+    while (angle > 180.0f)
     {
         angle -= 360.0f;
     }
 
-    while(angle < -180.0f)
+    while (angle < -180.0f)
     {
         angle += 360.0f;
     }
@@ -43,11 +43,11 @@ void NavigationRepository::updateOrientation(float orientation)
     currentOrientation = normalizeAngle(orientation);
 }
 
-// Converts measured robot-relative movement into world coordinates,
-// stores the converted vector, and updates the expected current position.
+// Converts measured robot-relative movement into world coordinates, stores the converted vector,
+// and updates the expected current position.
 bool NavigationRepository::recordMovement(float forward, float sideways)
 {
-    if(movementCount >= MAX_NAVIGATION_MOVEMENTS)
+    if (movementCount >= MAX_NAVIGATION_MOVEMENTS)
     {
         return false;
     }
@@ -60,7 +60,7 @@ bool NavigationRepository::recordMovement(float forward, float sideways)
     float worldY = forward * sinAngle + sideways * cosAngle;
 
     movements[movementCount] = {worldX, worldY};
-    movementCount++;
+    movementCount += 1;
 
     currentPosition.x += worldX;
     currentPosition.y += worldY;
@@ -109,7 +109,7 @@ float NavigationRepository::getTargetOrientation() const
     float x = target.x - currentPosition.x;
     float y = target.y - currentPosition.y;
 
-    if(x == 0.0f && y == 0.0f)
+    if (x == 0.0f && y == 0.0f)
     {
         return currentOrientation;
     }

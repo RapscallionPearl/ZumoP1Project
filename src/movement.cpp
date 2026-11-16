@@ -9,7 +9,7 @@
 // Stops both motors.
 static void stop()
 {
-    motors.setSpeeds(0,0);
+    motors.setSpeeds(0, 0);
 }
 
 // Reads the encoder used for menu navigation and selects a movement.
@@ -18,33 +18,37 @@ void selectMovement()
     readEncodersMovement();
 
     // A sufficiently large positive encoder movement selects the next command.
-    if(movementCommand > countJump)
+    if (movementCommand > countJump)
     {
         movementCommand = 0;
 
-        chosenCommand++;
+        chosenCommand += 1;
 
-        if(chosenCommand > 4)
+        if (chosenCommand > 4)
+        {
             chosenCommand = 0;
+        }
 
         bip();
     }
 
     // A sufficiently large negative encoder movement selects the previous command.
-    if(movementCommand < -countJump)
+    if (movementCommand < -countJump)
     {
         movementCommand = 0;
 
-        chosenCommand--;
+        chosenCommand -= 1;
 
-        if(chosenCommand < 0)
+        if (chosenCommand < 0)
+        {
             chosenCommand = 4;
+        }
 
         bip();
     }
 
     // Button C starts the fixed 90-degree angle test.
-    if(buttonC.isPressed())
+    if (buttonC.isPressed())
     {
         chosenCommand = 3;
         movementParameter = 90;
@@ -59,14 +63,14 @@ void selectMovement()
     // pressed.
     oledSelectMovement();
 
-    if(buttonA.isPressed())
+    if (buttonA.isPressed())
     {
-        if(chosenCommand == 3)
+        if (chosenCommand == 3)
         {
             bip();
             stage = 3;
         }
-        else if(chosenCommand == 4)
+        else if (chosenCommand == 4)
         {
             bip();
             stage = 4;
@@ -87,7 +91,7 @@ void selectParameter()
     readEncodersParameter();
 
     // Turns are limited in degrees; forward and backward movements in mm.
-    if(chosenCommand == 2)
+    if (chosenCommand == 2)
     {
         movementParameter =
             constrain(
@@ -107,7 +111,7 @@ void selectParameter()
     oledSelectParameter();
 
     // Button A confirms the parameter and starts the countdown stage.
-    if(buttonA.isPressed())
+    if (buttonA.isPressed())
     {
         bip();
 
@@ -122,12 +126,12 @@ void executeMovement()
 {
     resetEncoders();
 
-    switch(chosenCommand)
+    switch (chosenCommand)
     {
         case 0:
         {
             // Drive forward until the requested distance has been reached.
-            while(true)
+            while (true)
             {
                 float dist = getDistance();
 
@@ -135,11 +139,12 @@ void executeMovement()
                     movementParameter -
                     dist;
 
-                if(error <= 0)
+                if (error <= 0)
+                {
                     break;
+                }
 
-                // The encoder distance is measured continuously. Display the
-                // difference between the requested and travelled distance.
+                // The encoder distance is measured continuously. Display the difference between the requested and travelled distance.
                 oledShowRemainingDistance(error);
 
                 int cmd =
@@ -159,8 +164,10 @@ void executeMovement()
         case 1:
         {
             // Drive backward until the requested distance has been reached.
-            while(true)
+            while (true)
             {
+                // getDistance() may be negative while reversing, so the absolute value is used.
+                // fabs() is used to ensure the distance is positive.
                 float dist =
                     fabs(getDistance());
 
@@ -168,11 +175,11 @@ void executeMovement()
                     movementParameter -
                     dist;
 
-                if(error <= 0)
+                if (error <= 0)
+                {
                     break;
+                }
 
-                // getDistance() may be negative while reversing, so the
-                // absolute distance above is used before calculating error.
                 oledShowRemainingDistance(error);
 
                 int cmd =
@@ -181,7 +188,7 @@ void executeMovement()
                         40,
                         speed);
 
-                motors.setSpeeds(-cmd,-cmd);
+                motors.setSpeeds(-cmd, -cmd);
 
                 delay(5);
             }
