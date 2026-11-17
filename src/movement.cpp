@@ -15,31 +15,86 @@ static void stop()
 
 namespace
 {
-    // The proportional gain controls how strongly the motors correct a heading error.
-    // Increase this value if the robot corrects too slowly. Decrease it if the
-    // robot repeatedly swings from one side to the other.
-    constexpr float driveHeadingCorrectionGain = 2.0f;
+    // This gain controls how strongly the motors correct a heading error.
+    // Increase it if the robot corrects too slowly. Decrease it if the robot
+    // turns too sharply while correcting its heading.
+    constexpr float driveHeadingCorrectionGain = 1.8f;
 
     // Limit the correction so that one motor cannot receive an excessive speed
     // difference while the robot is driving straight.
     constexpr int maximumDriveHeadingCorrection = 35;
 
+    // Ignore very small heading errors because correcting sensor noise can
+    // create unnecessary steering near the end of a movement.
+    constexpr float driveHeadingCorrectionDeadband = 1.0f;
+
+    // At the end of a movement, reduce steering correction as the remaining
+    // distance becomes smaller. This prevents the correction from dominating
+    // the final approach. larger means smaller correction at the end of a movement, smaller means larger correction at the end of a movement.
+    constexpr float distanceForFullHeadingCorrection = 60.0f;
+
     // Drives at the requested base speed while correcting the accumulated gyro
     // heading back toward zero degrees.
-    void driveWithHeadingCorrection(int baseSpeed)
+    void driveWithHeadingCorrection(
+        int baseSpeed,
+        float remainingDistance)
     {
         float currentHeading = getTurnAngleDegreesFloat();
+        float headingOutsideDeadband = 0.0f;
+
+        if (currentHeading > driveHeadingCorrectionDeadband)
+        {
+            headingOutsideDeadband =
+                currentHeading - driveHeadingCorrectionDeadband;
+        }
+        else if (currentHeading < -driveHeadingCorrectionDeadband)
+        {
+            headingOutsideDeadband =
+                currentHeading + driveHeadingCorrectionDeadband;
+        }
+
         float correctionValue =
-            currentHeading * driveHeadingCorrectionGain;
+            headingOutsideDeadband * driveHeadingCorrectionGain;
+
+        float distanceCorrectionScale =
+            remainingDistance / distanceForFullHeadingCorrection;
+
+        if (distanceCorrectionScale > 1.0f)
+        {
+            distanceCorrectionScale = 1.0f;
+        }
+
+        if (distanceCorrectionScale < 0.0f)
+        {
+            distanceCorrectionScale = 0.0f;
+        }
+
+        correctionValue =
+            correctionValue * distanceCorrectionScale;
 
         int headingCorrection =
             static_cast<int>(correctionValue);
 
+        // Use the absolute value of the base speed so the correction limit is
+        // positive when the robot is driving either forward or backward.
+        int absoluteBaseSpeed =
+            abs(baseSpeed);
+
+        int maximumCorrectionForCurrentSpeed =
+            absoluteBaseSpeed / 20;
+
+        if (maximumCorrectionForCurrentSpeed >
+            maximumDriveHeadingCorrection)
+        {
+            maximumCorrectionForCurrentSpeed =
+                maximumDriveHeadingCorrection;
+        }
+
         headingCorrection =
             constrain(
                 headingCorrection,
-                -maximumDriveHeadingCorrection,
-                maximumDriveHeadingCorrection);
+                -maximumCorrectionForCurrentSpeed,
+                maximumCorrectionForCurrentSpeed);
 
         int leftMotorSpeed =
             baseSpeed - headingCorrection;
@@ -172,11 +227,15 @@ void executeMovement()
         case 0:
         {
             // Drive forward until the requested distance has been reached.
+
+            // Reset the gyro angle so this drive command starts with a heading
+            // of zero degrees.
             turnSensorReset();
 
             while (true)
             {
-                //checks the sensors and stops the robot if an obstacle is detected.
+                // Check the sensors and stop until the path is clear if an
+                // obstacle is detected.
                 pauseForProximity();
 
                 float dist = getDistance();
@@ -199,7 +258,9 @@ void executeMovement()
                         40,
                         speed);
 
-                driveWithHeadingCorrection(cmd);
+                driveWithHeadingCorrection(
+                    cmd,
+                    error);
 
                 delay(5);
             }
@@ -238,7 +299,9 @@ void executeMovement()
                         40,
                         speed);
 
-                driveWithHeadingCorrection(-cmd);
+                driveWithHeadingCorrection(
+                    -cmd,
+                    error);
 
                 delay(5);
             }
@@ -248,6 +311,10 @@ void executeMovement()
 
         case 2:
         {
+            // Recalibrate while stationary so accumulated gyro bias does not
+            // distort the user-selected rotation.
+            turnSensorRecalibrate();
+
             // Rotate to the user-selected angle using gyro feedback.
             turnToAnglePID(
                 movementParameter);
@@ -255,6 +322,10 @@ void executeMovement()
         }
         case 3:
         {
+            // Recalibrate before the fixed-angle test for the same reason as
+            // the normal user-selected rotation.
+            turnSensorRecalibrate();
+
             // Run the fixed-angle test using the same turning controller.
             turnToAnglePID(
                 movementParameter);
@@ -262,7 +333,7 @@ void executeMovement()
         }
         case 4:
         {
-            // run the Proximity test to check the readings of the three proximity sensors.
+            // Run the proximity test to check the readings of the proximity sensors.
             proximityTest();
             break;
         }

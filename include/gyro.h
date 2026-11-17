@@ -8,6 +8,10 @@ void turnSensorSetup();
 // Resets the accumulated turn angle.
 void turnSensorReset();
 
+// Recalibrates the stationary gyro bias and resets the accumulated angle.
+// The robot must remain completely still while this function runs.
+void turnSensorRecalibrate();
+
 // Reads a new gyro sample and updates the accumulated angle.
 void turnSensorUpdate();
 

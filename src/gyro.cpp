@@ -74,6 +74,45 @@ void turnSensorReset()
     gyroLastUpdate = micros();
 }
 
+// Recalculates the gyro bias after the robot has been operating.
+// This compensates for slow bias changes caused by temperature and sensor drift.
+// The robot must be stationary because every sample is assumed to contain no
+// real rotation.
+void turnSensorRecalibrate()
+{
+    constexpr uint16_t recalibrationSampleCount = 128;
+
+    motors.setSpeeds(0, 0);
+    delay(100);
+
+    oled.clear();
+    oled.print(F("Gyro Recal"));
+
+    int32_t total = 0;
+
+    for (uint16_t sampleIndex = 0;
+         sampleIndex < recalibrationSampleCount;
+         sampleIndex += 1)
+    {
+        while (!imu.gyroDataReady())
+        {
+        }
+
+        imu.readGyro();
+        total += imu.g.z;
+    }
+
+    gyroOffset =
+        total / recalibrationSampleCount;
+
+    // Begin the next measurement from zero with a fresh time reference.
+    turnSensorReset();
+
+    oled.clear();
+    oled.print(F("Gyro Ready"));
+    delay(200);
+}
+
 // Reads the latest gyro value and integrates the rotational rate over time to update the accumulated turn angle.
 void turnSensorUpdate()
 {
