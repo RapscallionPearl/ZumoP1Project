@@ -4,12 +4,53 @@
 #include "display.h"
 #include "sound.h"
 #include "gyro.h"
+#include "mainSystem.h"
 #include "proximity/prox.h"
 
 // Stops both motors.
 static void stop()
 {
     motors.setSpeeds(0, 0);
+}
+
+namespace
+{
+    // The proportional gain controls how strongly the motors correct a heading error.
+    // Increase this value if the robot corrects too slowly. Decrease it if the
+    // robot repeatedly swings from one side to the other.
+    constexpr float driveHeadingCorrectionGain = 2.0f;
+
+    // Limit the correction so that one motor cannot receive an excessive speed
+    // difference while the robot is driving straight.
+    constexpr int maximumDriveHeadingCorrection = 35;
+
+    // Drives at the requested base speed while correcting the accumulated gyro
+    // heading back toward zero degrees.
+    void driveWithHeadingCorrection(int baseSpeed)
+    {
+        float currentHeading = getTurnAngleDegreesFloat();
+        float correctionValue =
+            currentHeading * driveHeadingCorrectionGain;
+
+        int headingCorrection =
+            static_cast<int>(correctionValue);
+
+        headingCorrection =
+            constrain(
+                headingCorrection,
+                -maximumDriveHeadingCorrection,
+                maximumDriveHeadingCorrection);
+
+        int leftMotorSpeed =
+            baseSpeed - headingCorrection;
+
+        int rightMotorSpeed =
+            baseSpeed + headingCorrection;
+
+        motors.setSpeeds(
+            leftMotorSpeed,
+            rightMotorSpeed);
+    }
 }
 
 // Reads the encoder used for menu navigation and selects a movement.
@@ -131,8 +172,13 @@ void executeMovement()
         case 0:
         {
             // Drive forward until the requested distance has been reached.
+            turnSensorReset();
+
             while (true)
             {
+                //checks the sensors and stops the robot if an obstacle is detected.
+                pauseForProximity();
+
                 float dist = getDistance();
 
                 float error =
@@ -153,7 +199,7 @@ void executeMovement()
                         40,
                         speed);
 
-                motors.setSpeeds(cmd, cmd);
+                driveWithHeadingCorrection(cmd);
 
                 delay(5);
             }
@@ -164,8 +210,12 @@ void executeMovement()
         case 1:
         {
             // Drive backward until the requested distance has been reached.
+            turnSensorReset();
+
             while (true)
             {
+                pauseForProximity();
+
                 // getDistance() may be negative while reversing, so the absolute value is used.
                 // fabs() is used to ensure the distance is positive.
                 float dist =
@@ -188,7 +238,7 @@ void executeMovement()
                         40,
                         speed);
 
-                motors.setSpeeds(-cmd, -cmd);
+                driveWithHeadingCorrection(-cmd);
 
                 delay(5);
             }

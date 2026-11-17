@@ -2,10 +2,14 @@
 #include "globals.h"
 #include "movement.h"
 #include "display.h"
+#include "proximity/ProximitySteering.h"
 #include <Arduino.h>
 
 namespace
 {
+    constexpr uint8_t proximityStopThreshold = 80;
+    constexpr uint8_t proximityResumeThreshold = 60;
+
     // Checks the limits before any command is started to ensure that a bad route cannot leave the robot partway
     // through an otherwise valid command sequence.
     bool isValidCommand(const SteeringCommand& command)
@@ -29,6 +33,56 @@ namespace
     void stopMotors()
     {
         motors.setSpeeds(0, 0);
+    }
+
+    uint8_t strongestProximity(
+        const ProximityState& state,
+        const char*& zone)
+    {
+        uint8_t strongest = state.Front;
+        zone = "C";
+
+        if (state.LeftSide > strongest)
+        {
+            strongest = state.LeftSide;
+            zone = "L";
+        }
+
+        if (state.RightSide > strongest)
+        {
+            strongest = state.RightSide;
+            zone = "R";
+        }
+
+        return strongest;
+    }
+}
+
+void pauseForProximity()
+{
+    ProximityState state = ReadFilteredProximity();
+    const char* zone = "C";
+    uint8_t strongest = strongestProximity(state, zone);
+
+    if (strongest < proximityStopThreshold)
+    {
+        return;
+    }
+
+    stopMotors();
+
+    while (true)
+    {
+        printoled("Proximity", String(zone) + " " + String(strongest));
+        delay(20);
+
+        state = ReadFilteredProximity();
+        strongest = strongestProximity(state, zone);
+
+        if (strongest < proximityResumeThreshold)
+        {
+            return;
+        }
     }
 }
 

@@ -23,3 +23,7 @@ struct SteeringCommand
 bool runSteeringCommands(
     const SteeringCommand* commands,
     size_t commandCount);
+
+// Stops a drive command while proximity is above the stop threshold and
+// returns when the path is clear again.
+void pauseForProximity();
