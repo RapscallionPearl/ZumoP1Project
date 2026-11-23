@@ -11,3 +11,5 @@ void readEncodersMovement();
 
 // Reads encoder movement used to set a distance or angle.
 void readEncodersParameter();
+
+// Nikil Enjoy your time!
