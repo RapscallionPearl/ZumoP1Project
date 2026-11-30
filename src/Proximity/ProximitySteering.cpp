@@ -17,6 +17,10 @@ namespace
     constexpr int8_t MaximumSteeringAdjustment = 100;
 
     // Filter history is kept between calls so navigation receives a stable value while the robot is moving.
+    float leftWithLeftLedsFiltered = 0.0f;
+    float leftWithRightLedsFiltered = 0.0f;
+    float rightWithLeftLedsFiltered = 0.0f;
+    float rightWithRightLedsFiltered = 0.0f;
     float leftFiltered = 0.0f;
     float frontLeftFiltered = 0.0f;
     float frontRightFiltered = 0.0f;
@@ -98,20 +102,22 @@ ProximityState readProximitySensors()
     initializeProximitySensors();
     proximitySensors.read();
 
-    const uint8_t left = combineLedReadings(
-        proximitySensors.countsLeftWithLeftLeds(),
-        proximitySensors.countsLeftWithRightLeds());
+    const uint8_t leftWithLeftLeds = proximitySensors.countsLeftWithLeftLeds();
+    const uint8_t leftWithRightLeds = proximitySensors.countsLeftWithRightLeds();
     const uint8_t frontLeft = proximitySensors.countsFrontWithLeftLeds();
     const uint8_t frontRight = proximitySensors.countsFrontWithRightLeds();
-    const uint8_t right = combineLedReadings(
-        proximitySensors.countsRightWithLeftLeds(),
-        proximitySensors.countsRightWithRightLeds());
+    const uint8_t rightWithLeftLeds = proximitySensors.countsRightWithLeftLeds();
+    const uint8_t rightWithRightLeds = proximitySensors.countsRightWithRightLeds();
 
     ProximityState rawState = {};
-    rawState.Left = left;
+    rawState.LeftWithLeftLeds = leftWithLeftLeds;
+    rawState.LeftWithRightLeds = leftWithRightLeds;
+    rawState.RightWithLeftLeds = rightWithLeftLeds;
+    rawState.RightWithRightLeds = rightWithRightLeds;
+    rawState.Left = combineLedReadings(leftWithLeftLeds, leftWithRightLeds);
     rawState.FrontLeft = frontLeft;
     rawState.FrontRight = frontRight;
-    rawState.Right = right;
+    rawState.Right = combineLedReadings(rightWithLeftLeds, rightWithRightLeds);
     return rawState;
 }
 
@@ -123,6 +129,10 @@ ProximityState ReadFilteredProximity()
 
     if (!filterInitialized)
     {
+        leftWithLeftLedsFiltered = rawState.LeftWithLeftLeds;
+        leftWithRightLedsFiltered = rawState.LeftWithRightLeds;
+        rightWithLeftLedsFiltered = rawState.RightWithLeftLeds;
+        rightWithRightLedsFiltered = rawState.RightWithRightLeds;
         leftFiltered = rawState.Left;
         frontLeftFiltered = rawState.FrontLeft;
         frontRightFiltered = rawState.FrontRight;
@@ -132,6 +142,10 @@ ProximityState ReadFilteredProximity()
     else
     {
         // EMA filtering: retain most of the previous value and add a portion of the newest reading.
+        leftWithLeftLedsFiltered += FilterAlpha * (rawState.LeftWithLeftLeds - leftWithLeftLedsFiltered);
+        leftWithRightLedsFiltered += FilterAlpha * (rawState.LeftWithRightLeds - leftWithRightLedsFiltered);
+        rightWithLeftLedsFiltered += FilterAlpha * (rawState.RightWithLeftLeds - rightWithLeftLedsFiltered);
+        rightWithRightLedsFiltered += FilterAlpha * (rawState.RightWithRightLeds - rightWithRightLedsFiltered);
         leftFiltered += FilterAlpha * (rawState.Left - leftFiltered);
         frontLeftFiltered += FilterAlpha * (rawState.FrontLeft - frontLeftFiltered);
         frontRightFiltered += FilterAlpha * (rawState.FrontRight - frontRightFiltered);
@@ -139,6 +153,10 @@ ProximityState ReadFilteredProximity()
     }
 
     ProximityState state = {};
+    state.LeftWithLeftLeds = mapToRange0To100(leftWithLeftLedsFiltered);
+    state.LeftWithRightLeds = mapToRange0To100(leftWithRightLedsFiltered);
+    state.RightWithLeftLeds = mapToRange0To100(rightWithLeftLedsFiltered);
+    state.RightWithRightLeds = mapToRange0To100(rightWithRightLedsFiltered);
     state.Left = mapToRange0To100(leftFiltered);
     state.FrontLeft = mapToRange0To100(frontLeftFiltered);
     state.FrontRight = mapToRange0To100(frontRightFiltered);

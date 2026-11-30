@@ -5,10 +5,10 @@
 
 namespace
 {
-    // The OLED has eight character columns; five bars fit across the first row for left, front-left, front, front-right, and right.
+    // The OLED has eight character columns; six bars fit across the first row, one for each sensor reading.
     constexpr uint8_t maxBarLevel = 8;
     constexpr uint8_t oledColumns = 8;
-    constexpr uint8_t displayBarCount = 5;
+    constexpr uint8_t displayBarCount = 6;
     bool customCharactersLoaded = false;
 
     // Custom characters draw bars with heights from one through eight. They are stored in flash because the ATmega32U4 has limited RAM.
@@ -66,11 +66,12 @@ namespace
     void printStateBars(const ProximityState& state)
     {
         oled.gotoXY((oledColumns - displayBarCount) / 2, 0);
-        printBar(percentageToBar(state.Left));
+        printBar(percentageToBar(state.LeftWithLeftLeds));
+        printBar(percentageToBar(state.LeftWithRightLeds));
         printBar(percentageToBar(state.FrontLeft));
-        printBar(percentageToBar(state.Front));
         printBar(percentageToBar(state.FrontRight));
-        printBar(percentageToBar(state.Right));
+        printBar(percentageToBar(state.RightWithLeftLeds));
+        printBar(percentageToBar(state.RightWithRightLeds));
     }
 
     void printStateSummary(const ProximityState& state)

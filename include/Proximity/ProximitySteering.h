@@ -6,7 +6,13 @@
 // a positive steering adjustment would turn the robot right.
 struct ProximityState
 {
-    // Individual directional sensor values.
+    // Individual sensor readings, including each LED phase on the side sensors.
+    uint8_t LeftWithLeftLeds;
+    uint8_t LeftWithRightLeds;
+    uint8_t RightWithLeftLeds;
+    uint8_t RightWithRightLeds;
+
+    // Combined directional sensor values.
     uint8_t Left;
     uint8_t FrontLeft;
     uint8_t FrontRight;
