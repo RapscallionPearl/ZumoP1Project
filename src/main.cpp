@@ -34,7 +34,7 @@ const SteeringCommand steeringPlan[11] =
     {SteeringCommandType::Turn, 270},
     {SteeringCommandType::Forward, 30},
     {SteeringCommandType::Turn, 270},
-    {SteeringCommandType::Forward, 50},
+    {SteeringCommandType::Forward, 2},
 };
 
 bool steeringPlanCompleted = false;
