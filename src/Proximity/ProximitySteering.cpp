@@ -164,8 +164,8 @@ ProximityState ReadFilteredProximity()
 
     // A section is considered occupied when either of its contributing sensors sees the stronger obstacle signal.
     state.Front = max(state.FrontLeft, state.FrontRight);
-    state.LeftSide = max(state.Left, state.FrontLeft);
-    state.RightSide = max(state.Right, state.FrontRight);
+    state.LeftSide = state.Left;
+    state.RightSide = state.FrontRight;
     const int16_t sideDifference =
         static_cast<int16_t>(state.LeftSide)
         - static_cast<int16_t>(state.RightSide);

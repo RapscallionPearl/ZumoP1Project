@@ -1,9 +1,11 @@
 #include <Arduino.h>
 #include <Zumo32U4.h>
 #include "proximity/ProximityNAV.h"
+#include "proximity/ProximitySteering.h"
+#include "mainSystem.h"
 
 
-
+/*
 void obstacleAvoidance(){
 while (frontLeft < 3 || frontRight < 3){
   int case = 0;
@@ -46,10 +48,10 @@ while (frontLeft < 3 || frontRight < 3){
 
 // forslag til løsning 
 
-/*
+
 int navigation = 0;
 
-
+// bool states for retninger - forslag vor hver side har sin egen bool state, så man kan kontrollere om der er forhindringer på den side.
 bool frontObstacle = (frontLeft > 3 || frontRight > 3);
 bool leftSide      = (leftWithLeftLeds > 3 || leftWithRightLeds > 3);
 bool rightSide     = (rightWithLeftLeds > 3 || rightWithRightLeds > 3);
@@ -58,6 +60,7 @@ bool leftObstacle  = (frontLeft > 3) && leftSide;
 bool rightObstacle = (frontRight > 3) && rightSide;
 
 
+// funktion til at dreje mod højre så længe der er en forhindring til højre, så den kan følge forhindringen rundt
 void hugRight() {
   const int baseSpeed = 150;
   const int turnSpeed = 100;
@@ -80,6 +83,7 @@ void hugRight() {
   }
 }
 
+// funktion til at dreje mod venstre så længe der er en forhindring til venstre, så den kan følge forhindringen rundt
 void hugLeft() {
   const int baseSpeed = 150;
   const int turnSpeed = 100;
@@ -102,13 +106,13 @@ void hugLeft() {
   }
 }
 
-
+// funktion der afgøre hvilken del der skal køres 
 void updateNavigation() {
   readProximitySensors();
 
   // 1. Both sides blocked -> escape maneuver
   if (leftObstacle && rightObstacle) {
-    navigation = 3;
+    navigation = 3; // Escape maneuver: reverse, turn left, forward, turn right
   }
   // 2. Obstacle on front-left -> keep it on the left side
   else if (leftObstacle) {
@@ -134,6 +138,7 @@ void updateNavigation() {
     navigation = 0;
   }
 
+  //den som kører navigationen
   switch (navigation) {
     case 0: // Global navigation
       globalNavigation();
@@ -157,4 +162,96 @@ void updateNavigation() {
 
   updateNAV();
 }
+
 */
+
+// -------------------------------------------------------------------------------------
+// nikil løsningsforslag - ikke testet
+
+ 
+enum obstacleState{
+  pathClear = 0,
+  obstacleFront = 1,
+  obstacleLeft = 2,
+  obstacleRight = 3,
+  surrounded = 4,
+};
+ 
+obstacleState checkEnvironment(const ProximityState state){
+  const uint8_t threshold = 80;
+ 
+  bool isFrontBlocked = state.Front>threshold;
+  bool isLeftBlocked = state.LeftSide>threshold;
+  bool isRightBlocked = state.RightSide>threshold;
+ 
+  if (isFrontBlocked && isLeftBlocked && isRightBlocked){
+    return surrounded;
+  }
+ 
+  else if (isFrontBlocked){
+    return obstacleFront;
+  }
+ 
+  else if (isLeftBlocked){
+    return obstacleLeft;  
+  }
+ 
+  else if (isRightBlocked){
+    return obstacleRight;
+  }
+  
+  else{
+    return pathClear;
+  }
+ 
+};
+ 
+void obstacleAvoidance() {
+  ProximityState state = ReadFilteredProximity();
+  enum obstacleState currentSituation = checkEnvironment(state);
+ 
+    switch(currentSituation){
+      case obstacleFront:
+      // pauseForProximity();
+      // front obstacle, check if left or right is blocked and turn accordingly
+      // forslag fra AI:
+      /*if (leftSide && !rightSide){
+        hugRight();
+      }
+      else if (rightSide && !leftSide){
+        hugLeft();
+      }
+      else{
+        // both sides are clear, choose a default direction to turn (e.g., left)
+        hugLeft();
+      }
+      */
+      // hugRight();
+      break;
+     
+      case obstacleLeft:
+        pauseForProximity();
+        // var osbstacle front True lige før?, så kør ligeud indtil obstacle left er væk, så returner til global navigation
+        // var osbstacle front !True lige før så kør ligeud
+        // hugRight();
+        break;
+ 
+      case obstacleRight:
+        pauseForProximity();
+        // var osbstacle front True lige før?, så kør ligeud indtil obstacle right er væk, så returner til global navigation
+        // var osbstacle front !True lige før så kør ligeud
+        // hugLeft();
+        break;
+ 
+      case surrounded:
+        // pauseForProximity();
+        // you be fucked! find way out!
+        // This is a last resort, try to get out of the situation
+        // by moving in a random direction ?
+        // backward();
+        break;
+      case pathClear:
+        // No obstacles detected, continue with global navigation
+        break;
+      }
+    }

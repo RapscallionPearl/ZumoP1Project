@@ -6,6 +6,7 @@
 #include "gyro.h"
 #include "mainSystem.h"
 #include "proximity/prox.h"
+#include "Proximity/ProximityNAV.h"
 
 // Stops both motors.
 static void stop()
@@ -236,7 +237,7 @@ void executeMovement()
             {
                 // Check the sensors and stop until the path is clear if an
                 // obstacle is detected.
-                pauseForProximity();
+                obstacleAvoidance();
 
                 float dist = getDistance();
 
@@ -275,7 +276,7 @@ void executeMovement()
 
             while (true)
             {
-                pauseForProximity();
+                obstacleAvoidance();
 
                 // getDistance() may be negative while reversing, so the absolute value is used.
                 // fabs() is used to ensure the distance is positive.

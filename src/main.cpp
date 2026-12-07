@@ -28,13 +28,12 @@ int stage = 0;
 int chosenCommand = 0;
 
 // Replace this list with the route the robot should follow at startup.
-const SteeringCommand steeringPlan[11] =
+const SteeringCommand steeringPlan[4] =
 {
-    {SteeringCommandType::Forward, 90},
-    {SteeringCommandType::Turn, 270},
-    {SteeringCommandType::Forward, 30},
-    {SteeringCommandType::Turn, 270},
     {SteeringCommandType::Forward, 50},
+    {SteeringCommandType::Turn, 180},
+    {SteeringCommandType::Forward, 50},
+    {SteeringCommandType::Turn, 180},
 };
 
 bool steeringPlanCompleted = false;
