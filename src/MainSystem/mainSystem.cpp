@@ -3,6 +3,8 @@
 #include "movement.h"
 #include "display.h"
 #include "proximity/ProximitySteering.h"
+#include "NavSystem/Navigation.h"
+#include "gyro.h"
 #include <Arduino.h>
 
 namespace
@@ -115,6 +117,10 @@ bool runSteeringCommands(
         }
     }
 
+    // Start the route in a local coordinate frame; each drive command will
+    // then retain its endpoint while proximity handling temporarily interrupts it.
+    navigationResetPlan();
+
     // Convert each plan entry into the command format used by the movement state machine,
     // then execute it before advancing to the next entry.
     for (size_t i = 0; i < commandCount; i += 1)
@@ -139,7 +145,28 @@ bool runSteeringCommands(
             commands[i].type,
             commands[i].value,
             commandCount - i - 1);
+
+        // Convert planned translations to local-coordinate targets before execution;
+        // turn commands update the local heading from the gyro after they complete.
+        if (commands[i].type == SteeringCommandType::Forward)
+        {
+            navigationStartPlanMovement(
+                commands[i].value,
+                false);
+        }
+        else if (commands[i].type == SteeringCommandType::Backward)
+        {
+            navigationStartPlanMovement(
+                commands[i].value,
+                true);
+        }
+
         executeMovement();
+
+        if (commands[i].type == SteeringCommandType::Turn)
+        {
+            navigationRecordTurn(getTurnAngleDegreesFloat());
+        }
     }
 
     return true;

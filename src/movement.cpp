@@ -7,6 +7,7 @@
 #include "mainSystem.h"
 #include "proximity/prox.h"
 #include "Proximity/ProximityNAV.h"
+#include "NavSystem/Navigation.h"
 
 // Stops both motors.
 static void stop()
@@ -106,6 +107,23 @@ namespace
         motors.setSpeeds(
             leftMotorSpeed,
             rightMotorSpeed);
+    }
+
+    // Runs planned translations through the waypoint navigator, which retains
+    // the interrupted target while proximity handling temporarily takes control.
+    void executePlannedTranslation()
+    {
+        while (navigationIsActive())
+        {
+            obstacleAvoidance();
+
+            if (navigationIsActive())
+            {
+                navigationUpdate();
+            }
+
+            delay(5);
+        }
     }
 }
 
@@ -233,6 +251,14 @@ void executeMovement()
             // of zero degrees.
             turnSensorReset();
 
+            // Planned translations use the stored local endpoint so a completed
+            // obstacle case resumes toward the interrupted target, not a stale distance.
+            if (navigationIsActive())
+            {
+                executePlannedTranslation();
+                break;
+            }
+
             while (true)
             {
                 // Check the sensors and stop until the path is clear if an
@@ -273,6 +299,14 @@ void executeMovement()
         {
             // Drive backward until the requested distance has been reached.
             turnSensorReset();
+
+            // Planned reverse commands keep their original local endpoint and
+            // let navigation recalculate the path after proximity handling.
+            if (navigationIsActive())
+            {
+                executePlannedTranslation();
+                break;
+            }
 
             while (true)
             {

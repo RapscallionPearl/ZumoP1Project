@@ -6,6 +6,19 @@
 // The robot's encoder counters are reset before movement begins.
 void navigationStart(NavigationPoint target);
 
+// Defines the robot's current pose as the local route origin with a zero-degree heading.
+void navigationResetPlan();
+
+// Sets the endpoint of a forward or backward steering-plan command in the
+// route's local coordinate frame and begins navigating toward it.
+void navigationStartPlanMovement(float distanceMillimetres, bool reverse);
+
+// Adds a measured relative turn to the local route orientation.
+void navigationRecordTurn(float measuredTurnDegrees);
+
+// Records encoder movement accumulated before an obstacle case takes control.
+void navigationRecordObstacleProgress();
+
 // Performs one navigation step. This function is non-blocking and should be
 // called repeatedly from loop() so other code and sensors can also run.
 void navigationUpdate();

@@ -3,6 +3,7 @@
 #include "proximity/ProximityNAV.h"
 #include "proximity/ProximitySteering.h"
 #include "mainSystem.h"
+#include "NavSystem/Navigation.h"
 
 
 /*
@@ -212,6 +213,11 @@ void obstacleAvoidance() {
  
     switch(currentSituation){
       case obstacleFront:
+        // Record the interrupted drive progress before the front-obstacle case takes control.
+        navigationRecordObstacleProgress();
+        pauseForProximity();
+        // Save any encoder progress made by the case before normal navigation resumes.
+        navigationRecordObstacleProgress();
       // pauseForProximity();
       // front obstacle, check if left or right is blocked and turn accordingly
       // forslag fra AI:
@@ -230,20 +236,33 @@ void obstacleAvoidance() {
       break;
      
       case obstacleLeft:
+        // Record the interrupted drive progress before the left-obstacle case takes control.
+        navigationRecordObstacleProgress();
         pauseForProximity();
+        // Save any encoder progress made by the case before normal navigation resumes.
+        navigationRecordObstacleProgress();
         // var osbstacle front True lige før?, så kør ligeud indtil obstacle left er væk, så returner til global navigation
         // var osbstacle front !True lige før så kør ligeud
         // hugRight();
         break;
  
       case obstacleRight:
+        // Record the interrupted drive progress before the right-obstacle case takes control.
+        navigationRecordObstacleProgress();
         pauseForProximity();
+        // Save any encoder progress made by the case before normal navigation resumes.
+        navigationRecordObstacleProgress();
         // var osbstacle front True lige før?, så kør ligeud indtil obstacle right er væk, så returner til global navigation
         // var osbstacle front !True lige før så kør ligeud
         // hugLeft();
         break;
  
       case surrounded:
+        // Record the interrupted drive progress before the surrounded-obstacle case takes control.
+        navigationRecordObstacleProgress();
+        pauseForProximity();
+        // Save any encoder progress made by the case before normal navigation resumes.
+        navigationRecordObstacleProgress();
         // pauseForProximity();
         // you be fucked! find way out!
         // This is a last resort, try to get out of the situation
