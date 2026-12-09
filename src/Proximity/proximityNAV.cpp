@@ -3,171 +3,15 @@
 #include "proximity/ProximityNAV.h"
 #include "proximity/ProximitySteering.h"
 #include "mainSystem.h"
+#include "globals.h"
+#include "gyreo.h"
 
 
-/*
-void obstacleAvoidance(){
-while (frontLeft < 3 || frontRight < 3){
-  int case = 0;
-  while (frontLeft < 3 && leftWithLeftLeds < 3 || leftWithRightLeds < 3){
-    int case = 1;
-  }
-
-  while (frontRight < 3 && rightWithLeftLeds < 3 || rightWithRightLeds < 3){
-    int case = 0;
-  }  
-
-    {
-    case 0: // local navigation - sensor udslag foran eller H, kører V 
-      readProximitySensors();
-      hugLeft();
-      updateNAV();
-      case = 0;
-      break;
-
-    case 1: // local navigation - sensor udslag V, kører H
-      readProximitySensors();
-      hugRight();
-      updateNAV();
-      case = 0;
-      break;
-
-    case 2: // local navigation - sensor udslag ALLE, reverse
-      readProximitySensors();
-      reverse();
-      turnLeft();
-      forward();
-      turnRight();
-      updateNAV();
-      case = 0;
-      break;
-  }
+// function to safely stop and do calculations before resuming navigation
+void stopMotors()
+{
+    motors.setSpeeds(0, 0);
 }
-}
-
-
-// forslag til løsning 
-
-
-int navigation = 0;
-
-// bool states for retninger - forslag vor hver side har sin egen bool state, så man kan kontrollere om der er forhindringer på den side.
-bool frontObstacle = (frontLeft > 3 || frontRight > 3);
-bool leftSide      = (leftWithLeftLeds > 3 || leftWithRightLeds > 3);
-bool rightSide     = (rightWithLeftLeds > 3 || rightWithRightLeds > 3);
-
-bool leftObstacle  = (frontLeft > 3) && leftSide;
-bool rightObstacle = (frontRight > 3) && rightSide;
-
-
-// funktion til at dreje mod højre så længe der er en forhindring til højre, så den kan følge forhindringen rundt
-void hugRight() {
-  const int baseSpeed = 150;
-  const int turnSpeed = 100;
-
-  // 1. Obstacle directly ahead -> turn left to keep it on the right side
-  if (frontLeft > 3 || frontRight > 3) {
-    motors.setSpeeds(-turnSpeed, turnSpeed); // Pivot left
-  }
-  // 2. Too close to the obstacle on the right -> veer slightly left
-  else if (rightWithRightLeds > 4) {
-    motors.setSpeeds(baseSpeed - 40, baseSpeed + 40);
-  }
-  // 3. Sweet spot (reading 3 or 4) -> drive straight along the obstacle
-  else if (rightWithRightLeds >= 3) {
-    motors.setSpeeds(baseSpeed, baseSpeed);
-  }
-  // 4. Obstacle is too far or curving away -> veer right to re-acquire it
-  else {
-    motors.setSpeeds(baseSpeed + 50, baseSpeed - 50);
-  }
-}
-
-// funktion til at dreje mod venstre så længe der er en forhindring til venstre, så den kan følge forhindringen rundt
-void hugLeft() {
-  const int baseSpeed = 150;
-  const int turnSpeed = 100;
-
-  // 1. Obstacle directly ahead -> turn right to keep it on the left side
-  if (frontLeft > 3 || frontRight > 3) {
-    motors.setSpeeds(turnSpeed, -turnSpeed); // Pivot right
-  }
-  // 2. Too close to the obstacle on the left -> veer slightly right
-  else if (leftWithLeftLeds > 4) {
-    motors.setSpeeds(baseSpeed + 40, baseSpeed - 40);
-  }
-  // 3. Sweet spot (reading 3 or 4) -> drive straight along the obstacle
-  else if (leftWithLeftLeds >= 3) {
-    motors.setSpeeds(baseSpeed, baseSpeed);
-  }
-  // 4. Obstacle is too far or curving away -> veer left to re-acquire it
-  else {
-    motors.setSpeeds(baseSpeed - 50, baseSpeed + 50);
-  }
-}
-
-// funktion der afgøre hvilken del der skal køres 
-void updateNavigation() {
-  readProximitySensors();
-
-  // 1. Both sides blocked -> escape maneuver
-  if (leftObstacle && rightObstacle) {
-    navigation = 3; // Escape maneuver: reverse, turn left, forward, turn right
-  }
-  // 2. Obstacle on front-left -> keep it on the left side
-  else if (leftObstacle) {
-    navigation = 1;
-  }
-  // 3. Obstacle on front-right -> keep it on the right side
-  else if (rightObstacle) {
-    navigation = 2;
-  }
-  // 4. Obstacle directly ahead -> default to hugging left (pivots right)
-  else if (frontObstacle) {
-    navigation = 1;
-  }
-  // 5. Front is clear, but keep hugging if the wall is still beside us
-  else if (navigation == 1 && leftSide) {
-    navigation = 1;
-  }
-  else if (navigation == 2 && rightSide) {
-    navigation = 2;
-  }
-  // 6. Front and active side are clear -> return to global navigation
-  else {
-    navigation = 0;
-  }
-
-  //den som kører navigationen
-  switch (navigation) {
-    case 0: // Global navigation
-      globalNavigation();
-      break;
-
-    case 1: // Local navigation - obstacle on left (or front)
-      hugLeft();
-      break;
-
-    case 2: // Local navigation - obstacle on right
-      hugRight();
-      break;
-
-    case 3: // Local navigation - obstacle on both sides
-      reverse();
-      turnLeft();
-      forward();
-      turnRight();
-      break;
-  }
-
-  updateNAV();
-}
-
-*/
-
-// -------------------------------------------------------------------------------------
-// nikil løsningsforslag - ikke testet
-
  
 enum obstacleState{
   pathClear = 0,
@@ -176,6 +20,24 @@ enum obstacleState{
   obstacleRight = 3,
   surrounded = 4,
 };
+
+enum rotationDirection{
+  left = -1,
+  right = 1,
+};
+
+// Herobots turn right when deciding direction to avoid an obstacle.
+rotationDirection getRotationDirection(const ProximityState state) {
+  if (state.FrontLeft > state.FrontRight){
+    return right;
+  }
+  else if (state.FrontRight > state.FrontLeft){
+    return left;
+  }
+  else{
+    return right; // default direction
+  }
+}
  
 obstacleState checkEnvironment(const ProximityState state){
   const uint8_t threshold = 80;
@@ -206,12 +68,52 @@ obstacleState checkEnvironment(const ProximityState state){
  
 };
  
-void obstacleAvoidance() {
+void obstacleAvoidance(float dist, float error) {
   ProximityState state = ReadFilteredProximity();
+  rotationDirection rotation = getRotationDirection(state);
   enum obstacleState currentSituation = checkEnvironment(state);
+  float currentMovement = dist;
+  float remainingDistance = error;
+  float RotationLog = 0;
  
     switch(currentSituation){
       case obstacleFront:
+
+      stopMotors();
+      turnSensorReset();
+
+      if (rotation == right){
+        // start log of rotation
+        // rotate right until front is clear AND left is triggered
+        // TODO - ne turn funktion that can turn till paremter says ok.
+        // update log of rotation
+      }
+      else if (rotation == left){
+        // start log of rotation
+        // rotate left until front is clear AND right is triggered
+        // update log of rotation
+      }
+
+
+
+      // turn until front is clear AND side trigger is active log rotation,
+      // then drive forward utill side trigger is no longer active, then log distance.
+      // create rotation and distance to return to target point, and  original orientation
+      // execute the return movement, and rotation to target point origin.
+      // return to global navigation
+
+      // execute movement, turn until proximity sensor front is clear
+      // Movement should be turn , then log a movement until side sensor 
+      // while sensor ront= true, turn untill Front = !True, then log turn angle and contiinue to distance solving
+      // distance solving, should read the side sensors and while the side sensor is =true (side of the obstacle)
+      // then it should continue, untill THAT side = !True, then it should log the distance and create a Return to target point.
+      // then execute that movement, and return to global navigation
+
+      // ostacle front then turn right, drive 10 cm then turn back towards remaining distance and continue to targetpoint, and turn to 0 angle again
+
+
+
+
       // pauseForProximity();
       // front obstacle, check if left or right is blocked and turn accordingly
       // forslag fra AI:

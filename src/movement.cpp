@@ -235,15 +235,16 @@ void executeMovement()
 
             while (true)
             {
-                // Check the sensors and stop until the path is clear if an
-                // obstacle is detected.
-                obstacleAvoidance();
-
                 float dist = getDistance();
 
                 float error =
                     movementParameter -
                     dist;
+
+                // Check the sensors and stop until the path is clear if an
+                // obstacle is detected, using the current movement progress.
+                // moved in the function to pass these values into the function
+                obstacleAvoidance(dist, error);
 
                 if (error <= 0)
                 {
@@ -276,8 +277,6 @@ void executeMovement()
 
             while (true)
             {
-                obstacleAvoidance();
-
                 // getDistance() may be negative while reversing, so the absolute value is used.
                 // fabs() is used to ensure the distance is positive.
                 float dist =
@@ -286,6 +285,11 @@ void executeMovement()
                 float error =
                     movementParameter -
                     dist;
+
+                // Check the sensors and stop until the path is clear if an
+                // obstacle is detected, using the current movement progress.
+                // moved in the function to pass these values into the function
+                obstacleAvoidance(dist, error);
 
                 if (error <= 0)
                 {
