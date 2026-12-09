@@ -33,80 +33,89 @@ namespace
     // distance becomes smaller. This prevents the correction from dominating
     // the final approach. larger means smaller correction at the end of a movement, smaller means larger correction at the end of a movement.
     constexpr float distanceForFullHeadingCorrection = 60.0f;
+}
 
-    // Drives at the requested base speed while correcting the accumulated gyro
-    // heading back toward zero degrees.
-    void driveWithHeadingCorrection(
-        int baseSpeed,
-        float remainingDistance)
+// Drives at the requested base speed while correcting the accumulated gyro
+// heading back toward zero degrees.
+void driveWithHeadingCorrection(
+    int baseSpeed,
+    float remainingDistance)
+{
+    float currentHeading = getTurnAngleDegreesFloat();
+    float headingOutsideDeadband = 0.0f;
+
+    if (currentHeading > driveHeadingCorrectionDeadband)
     {
-        float currentHeading = getTurnAngleDegreesFloat();
-        float headingOutsideDeadband = 0.0f;
-
-        if (currentHeading > driveHeadingCorrectionDeadband)
-        {
-            headingOutsideDeadband =
-                currentHeading - driveHeadingCorrectionDeadband;
-        }
-        else if (currentHeading < -driveHeadingCorrectionDeadband)
-        {
-            headingOutsideDeadband =
-                currentHeading + driveHeadingCorrectionDeadband;
-        }
-
-        float correctionValue =
-            headingOutsideDeadband * driveHeadingCorrectionGain;
-
-        float distanceCorrectionScale =
-            remainingDistance / distanceForFullHeadingCorrection;
-
-        if (distanceCorrectionScale > 1.0f)
-        {
-            distanceCorrectionScale = 1.0f;
-        }
-
-        if (distanceCorrectionScale < 0.0f)
-        {
-            distanceCorrectionScale = 0.0f;
-        }
-
-        correctionValue =
-            correctionValue * distanceCorrectionScale;
-
-        int headingCorrection =
-            static_cast<int>(correctionValue);
-
-        // Use the absolute value of the base speed so the correction limit is
-        // positive when the robot is driving either forward or backward.
-        int absoluteBaseSpeed =
-            abs(baseSpeed);
-
-        int maximumCorrectionForCurrentSpeed =
-            absoluteBaseSpeed / 20;
-
-        if (maximumCorrectionForCurrentSpeed >
-            maximumDriveHeadingCorrection)
-        {
-            maximumCorrectionForCurrentSpeed =
-                maximumDriveHeadingCorrection;
-        }
-
-        headingCorrection =
-            constrain(
-                headingCorrection,
-                -maximumCorrectionForCurrentSpeed,
-                maximumCorrectionForCurrentSpeed);
-
-        int leftMotorSpeed =
-            baseSpeed - headingCorrection;
-
-        int rightMotorSpeed =
-            baseSpeed + headingCorrection;
-
-        motors.setSpeeds(
-            leftMotorSpeed,
-            rightMotorSpeed);
+        headingOutsideDeadband =
+            currentHeading - driveHeadingCorrectionDeadband;
     }
+    else if (currentHeading < -driveHeadingCorrectionDeadband)
+    {
+        headingOutsideDeadband =
+            currentHeading + driveHeadingCorrectionDeadband;
+    }
+
+    float correctionValue =
+        headingOutsideDeadband * driveHeadingCorrectionGain;
+
+    float distanceCorrectionScale =
+        remainingDistance / distanceForFullHeadingCorrection;
+
+    if (distanceCorrectionScale > 1.0f)
+    {
+        distanceCorrectionScale = 1.0f;
+    }
+
+    if (distanceCorrectionScale < 0.0f)
+    {
+        distanceCorrectionScale = 0.0f;
+    }
+
+    correctionValue =
+        correctionValue * distanceCorrectionScale;
+
+    int headingCorrection =
+        static_cast<int>(correctionValue);
+
+    // Use the absolute value of the base speed so the correction limit is
+    // positive when the robot is driving either forward or backward.
+    int absoluteBaseSpeed =
+        abs(baseSpeed);
+
+    int maximumCorrectionForCurrentSpeed =
+        absoluteBaseSpeed / 20;
+
+    if (maximumCorrectionForCurrentSpeed >
+        maximumDriveHeadingCorrection)
+    {
+        maximumCorrectionForCurrentSpeed =
+            maximumDriveHeadingCorrection;
+    }
+
+    headingCorrection =
+        constrain(
+            headingCorrection,
+            -maximumCorrectionForCurrentSpeed,
+            maximumCorrectionForCurrentSpeed);
+
+    int leftMotorSpeed =
+        baseSpeed - headingCorrection;
+
+    int rightMotorSpeed =
+        baseSpeed + headingCorrection;
+
+    motors.setSpeeds(
+        leftMotorSpeed,
+        rightMotorSpeed);
+}
+
+// Applies full heading correction when driving without a fixed distance target.
+float driveWithHeadingCorrectionContinuous(int baseSpeed)
+{
+    driveWithHeadingCorrection(
+        baseSpeed,
+        distanceForFullHeadingCorrection);
+    return getDistance();
 }
 
 // Reads the encoder used for menu navigation and selects a movement.

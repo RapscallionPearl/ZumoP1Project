@@ -27,5 +27,15 @@ float getTurnRateDPS();
 // Returns the measured gyro offset.
 int16_t getGyroOffset();
 
+// Turn in the requested direction; call again with updated input to change or stop.
+enum class TurnDirection
+{
+    Left = -1,
+    Stop = 0,
+    Right = 1
+};
+
+void turnByDirection(TurnDirection direction);
+
 // Turns the robot to a target angle using PID control.
 void turnToAnglePID(int targetAngle);

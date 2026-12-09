@@ -175,6 +175,28 @@ int16_t getGyroOffset()
     return gyroOffset;
 }
 
+// Applies a fixed-speed turn command so callers can update the direction each loop.
+void turnByDirection(TurnDirection direction)
+{
+    const int motorCommand = static_cast<int>(TURN_MAX_SPEED);
+
+    switch (direction)
+    {
+    case TurnDirection::Right:
+        motors.setSpeeds(-motorCommand, motorCommand);
+        break;
+
+    case TurnDirection::Left:
+        motors.setSpeeds(motorCommand, -motorCommand);
+        break;
+
+    case TurnDirection::Stop:
+    default:
+        motors.setSpeeds(0, 0);
+        break;
+    }
+}
+
 // Turns the robot toward targetAngle using proportional and derivative feedback based on the angle error and current turning rate.
 void turnToAnglePID(int targetAngle)
 {

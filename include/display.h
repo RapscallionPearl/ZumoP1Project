@@ -24,3 +24,6 @@ void oledShowSequenceCommand(
 // Displays the live distance or angle still needed to complete a movement.
 void oledShowRemainingDistance(float distance);
 void oledShowRemainingAngle(float angle);
+
+// Displays information about obstacle avoidance.
+void oledObstacleAvoidanceInfo(String info, float value);

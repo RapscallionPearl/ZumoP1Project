@@ -2,6 +2,7 @@
 #include "globals.h"
 #include "gyro.h"
 #include "mainSystem.h"
+#include "Proximity/ProximityNAV.h"
 #include <math.h>
 
 namespace
@@ -101,6 +102,7 @@ void oledShowSequenceCommand(
     delay(1000);
 
     String commandName;
+    delay(1000);
 
     // Use short labels because the OLED has limited space on each row.
     // The value is the requested angle for a turn or distance for driving.
@@ -141,5 +143,13 @@ void oledShowRemainingAngle(float angle)
         // The caller supplies the absolute angular error, so this value is
         // the number of degrees still needed regardless of turn direction.
         printoled("Angle left", String(max(0.0f, angle), 1) + " deg");
+    }
+}
+
+void oledObstacleAvoidanceInfo(String info, float value)
+{
+    if (shouldUpdateRemainingDisplay())
+    {
+        printoled(info, String(max(0.0f, value), 1) + " deg");
     }
 }
