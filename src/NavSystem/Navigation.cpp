@@ -29,3 +29,60 @@ obstacleAvoidance() should record the altered movement and insert the calculated
     and remove the unused original parts of the program like select movement, and execute movement,
     which are now replaced by the steering plan.
 */
+
+
+#include <math.h>
+
+#define PI 3.14159265358979323846
+
+ReturnPathResult calculateReturnPathResult(
+    float distance,
+    float rotation,
+    float remainingDistance)
+{
+    ReturnPathResult result = {};
+
+    if (!isfinite(distance) ||
+        !isfinite(rotation) ||
+        !isfinite(remainingDistance) ||
+        distance < 0.0f)
+    {
+        return result;
+    }
+
+    // Find the target vector from the detour endpoint, then turn onto it.
+    const float rotationRadians = rotation * PI / 180.0f;
+    const float targetX =
+        remainingDistance - distance * cosf(rotationRadians);
+    const float targetY =
+        -distance * sinf(rotationRadians);
+    const float targetHeading =
+        atan2f(targetY, targetX) * 180.0f / PI;
+
+    result.angle = targetHeading - rotation;
+    while (result.angle > 180.0f)
+    {
+        result.angle -= 360.0f;
+    }
+    while (result.angle <= -180.0f)
+    {
+        result.angle += 360.0f;
+    }
+
+    result.distance = sqrtf(targetX * targetX + targetY * targetY);
+    result.finalAngle = -targetHeading;
+    while (result.finalAngle > 180.0f)
+    {
+        result.finalAngle -= 360.0f;
+    }
+    while (result.finalAngle <= -180.0f)
+    {
+        result.finalAngle += 360.0f;
+    }
+
+    result.valid =
+        isfinite(result.angle) &&
+        isfinite(result.distance) &&
+        isfinite(result.finalAngle);
+    return result;
+}

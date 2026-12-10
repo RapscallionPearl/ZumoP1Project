@@ -250,10 +250,10 @@ void executeMovement()
                     movementParameter -
                     dist;
 
-                // Check the sensors and stop until the path is clear if an
-                // obstacle is detected, using the current movement progress.
-                // moved in the function to pass these values into the function
-                obstacleAvoidance(dist, error);
+                if (!obstacleAvoidance(error))
+                {
+                    break;
+                }
 
                 if (error <= 0)
                 {
@@ -298,7 +298,7 @@ void executeMovement()
                 // Check the sensors and stop until the path is clear if an
                 // obstacle is detected, using the current movement progress.
                 // moved in the function to pass these values into the function
-                obstacleAvoidance(dist, error);
+                obstacleAvoidance(error);
 
                 if (error <= 0)
                 {

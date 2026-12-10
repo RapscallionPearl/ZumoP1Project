@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <Zumo32U4.h>
+#include <math.h>
 #include "proximity/ProximityNAV.h"
 #include "proximity/ProximitySteering.h"
 #include "mainSystem.h"
@@ -8,7 +9,7 @@
 #include "gyro.h"
 #include "movement.h"
 #include "encoder.h"
-
+#include "NavSystem/Navigation.h"
 
 // function to safely stop and do calculations before resuming navigation
 void stopMotors()
@@ -29,12 +30,14 @@ enum rotationDirection{
   right = 1,
 };
 
-constexpr uint8_t proximityThresholdFront = 30;
-constexpr uint8_t proximityThreshold = 60;
+constexpr uint8_t proximityThresholdFront = 80;
+constexpr uint8_t proximityThreshold = 70;
+constexpr float maximumObstacleSearchAngle = 180.0f;
+constexpr uint32_t maximumObstacleSearchDurationMs = 10000;
 
 
 // Herobots turn right when deciding direction to avoid an obstacle.
-rotationDirection getRotationDirection(const ProximityState state) {
+rotationDirection getRotationDirection( ProximityState state) {
   if (state.FrontLeft > state.FrontRight){
     return right;
   }
@@ -45,41 +48,82 @@ rotationDirection getRotationDirection(const ProximityState state) {
     return right; // default direction
   }
 }
+
+float getSignedRotationAngle(rotationDirection direction) {
+  // The gyro getter wraps left turns into the 180-360 degree range.
+  float angle = static_cast<float>(getTurnAngleInDegrees());
+  if (direction == left && angle > 180.0f) {
+    angle -= 360.0f;
+  }
+  return angle;
+}
+
+bool turnUntilSideDetected(
+    TurnDirection turnDirection,
+    rotationDirection rotation,
+    float& rotationLog) {
+  const uint32_t searchStarted = millis();
+
+  while (true) {
+    const ProximityState state = ReadFilteredProximity();
+    const bool targetSideDetected =
+        rotation == right
+            ? state.LeftSide > proximityThreshold
+            : state.RightSide > proximityThreshold;
+
+    if (state.Front <= proximityThresholdFront && targetSideDetected) {
+      return true;
+    }
+
+    if (fabsf(getSignedRotationAngle(rotation)) >= maximumObstacleSearchAngle ||
+        millis() - searchStarted >= maximumObstacleSearchDurationMs) {
+      turnByDirection(TurnDirection::Stop, 0);
+      stopMotors();
+      oledObstacleAvoidanceInfo("Side not found", 0);
+      return false;
+    }
+
+    turnByDirection(turnDirection, 80);
+    rotationLog = getSignedRotationAngle(rotation);
+    oledObstacleAvoidanceInfo(
+        rotation == right ? "Turning right" : "Turning left",
+        fabsf(rotationLog));
+    delay(5);
+  }
+}
  
-obstacleState checkEnvironment(const ProximityState state){
+obstacleState checkEnvironment( ProximityState state ) {
  
   bool isFrontBlocked = state.Front>proximityThresholdFront;
   bool isLeftBlocked = state.LeftSide>proximityThreshold;
   bool isRightBlocked = state.RightSide>proximityThreshold;
  
-  while (isFrontBlocked && isLeftBlocked && isRightBlocked){ 
+  if (isFrontBlocked && isLeftBlocked && isRightBlocked){
     return surrounded;
   }
  
-  while (isFrontBlocked){
+  if (isFrontBlocked){
     return obstacleFront;
   }
  
-  while (isLeftBlocked){
+  if (isLeftBlocked){
     return obstacleLeft;  
   }
  
-  while (isRightBlocked){
+  if (isRightBlocked){
     return obstacleRight;
   }
-  
-  while (!isFrontBlocked && !isLeftBlocked && !isRightBlocked){
+  else{
     return pathClear;
   }
- 
 };
+
  // Main function for obstacle avoidance, called from movement.cpp when an obstacle is detected for now.
-void obstacleAvoidance(float dist, float error) {
+bool obstacleAvoidance(float error) {
 
   ProximityState state = ReadFilteredProximity();
   enum rotationDirection rotation = getRotationDirection(state);
   enum obstacleState currentSituation = checkEnvironment(state);
-  float currentMovement = dist;
   float remainingDistance = error;
   float RotationLog = 0;
   float distanceLog = 0;
@@ -89,20 +133,17 @@ void obstacleAvoidance(float dist, float error) {
       oledObstacleAvoidanceInfo("Obstacle Avoidance", 0);
       //Turning right
       if (rotation == right){
-        oledObstacleAvoidanceInfo("Turning right", RotationLog);
         turnSensorReset();
         turnSensorRecalibrate();
-        while (checkEnvironment(ReadFilteredProximity()) == obstacleFront){
-          turnByDirection(TurnDirection::Right, 80);
-          RotationLog = getTurnAngleInDegrees();
-          oledObstacleAvoidanceInfo("Turning right", RotationLog);
-          if (checkEnvironment(ReadFilteredProximity()) == obstacleLeft){
-            break;
-          };
+        if (!turnUntilSideDetected(
+                TurnDirection::Right,
+                rotation,
+                RotationLog)) {
+          return false;
         }
         turnByDirection(TurnDirection::Stop , 0);
-        RotationLog = getTurnAngleInDegrees();
-        oledObstacleAvoidanceInfo("Stopped at", RotationLog);
+        RotationLog = getSignedRotationAngle(rotation);
+        oledObstacleAvoidanceInfo("Stopped at", fabsf(RotationLog));
 
         // Start a fresh heading reference so the drive correction holds the
         // direction reached by the obstacle-avoidance turn.
@@ -120,23 +161,18 @@ void obstacleAvoidance(float dist, float error) {
         distanceLog = getDistance();
         oledObstacleAvoidanceInfo("Distance", distanceLog);
         oledObstacleAvoidanceInfo("Obstacle Avoidance Complete", 0);
-        break;
       }
       else if (rotation == left){
-        //turning left
-        oledObstacleAvoidanceInfo("Turning left", 0);
         turnSensorRecalibrate();
-        while (checkEnvironment(ReadFilteredProximity()) == obstacleFront){
-          turnByDirection(TurnDirection::Left, 80);
-          RotationLog = getTurnAngleInDegrees();
-          oledObstacleAvoidanceInfo("Turning left", RotationLog);
-          if (checkEnvironment(ReadFilteredProximity()) == obstacleRight){
-            break;
-          };
+        if (!turnUntilSideDetected(
+                TurnDirection::Left,
+                rotation,
+                RotationLog)) {
+          return false;
         }
         turnByDirection(TurnDirection::Stop, 0);
-        RotationLog = getTurnAngleInDegrees();
-        oledObstacleAvoidanceInfo("Stopped at", RotationLog);
+        RotationLog = getSignedRotationAngle(rotation);
+        oledObstacleAvoidanceInfo("Stopped at", fabsf(RotationLog));
         // Start a fresh heading reference so the drive correction holds the
         // direction reached by the obstacle-avoidance turn.
         turnSensorReset();
@@ -153,57 +189,79 @@ void obstacleAvoidance(float dist, float error) {
         distanceLog = getDistance();
         oledObstacleAvoidanceInfo("Distance", distanceLog);
         oledObstacleAvoidanceInfo("Obstacle Avoidance Complete", 0);
-        break;
       }
 
-      // TODO: - create a return to target point and original orientation after obstacle avoidance
-      // usinh the logged rotation and distance values to return to the original path and orientation.
+      state = ReadFilteredProximity();
+      while (state.Front > proximityThresholdFront) {
+        stopMotors();
+        oledObstacleAvoidanceInfo("Path blocked", 0);
+        delay(20);
+        state = ReadFilteredProximity();
+      }
 
+      // Calculate and execute the turn and drive back to the original path.
 
+      oledObstacleAvoidanceInfo("Returning", 0);
+      delay(3000);
 
+      ReturnPathResult returnPathResult =
+          calculateReturnPathResult(
+              distanceLog,
+              RotationLog,
+              remainingDistance);
+      if (!returnPathResult.valid) {
+        stopMotors();
+        oledObstacleAvoidanceInfo("Return path error", 0);
+        return false;
+      }
 
+      turnToAnglePID(
+          static_cast<int>(lroundf(returnPathResult.angle)));
+      turnSensorReset();
+      resetEncoders();
+      while (true) {
+        float returnError =
+            returnPathResult.distance - getDistance();
+        if (returnError <= 0.0f) {
+          break;
+        }
 
+        int command =
+            constrain(
+                returnError * 8.0f,
+                40,
+                speed);
+        driveWithHeadingCorrection(command, returnError);
+        delay(5);
+      }
+      stopMotors();
+      turnToAnglePID(
+          static_cast<int>(lroundf(returnPathResult.finalAngle)));
 
-      // turn until front is clear AND side trigger is active log rotation,
-      // then drive forward utill side trigger is no longer active, then log distance.
-      // create rotation and distance to return to target point, and  original orientation
-      // execute the return movement, and rotation to target point origin.
-      // return to global navigation
-
-      // execute movement, turn until proximity sensor front is clear
-      // Movement should be turn , then log a movement until side sensor 
-      // while sensor ront= true, turn untill Front = !True, then log turn angle and contiinue to distance solving
-      // distance solving, should read the side sensors and while the side sensor is =true (side of the obstacle)
-      // then it should continue, untill THAT side = !True, then it should log the distance and create a Return to target point.
-      // then execute that movement, and return to global navigation
-
-      // ostacle front then turn right, drive 10 cm then turn back towards remaining distance and continue to targetpoint, and turn to 0 angle again
+      oledObstacleAvoidanceInfo("Returned to path", 0);
+      delay(3000);
 
       break;
      
       case obstacleLeft:
-        // pauseForProximity();
-        // var osbstacle front True lige før?, så kør ligeud indtil obstacle left er væk, så returner til global navigation
-        // var osbstacle front !True lige før så kør ligeud
-        // hugRight();
+        // A side-only detection leaves the forward path clear.
         break;
  
       case obstacleRight:
-        // pauseForProximity();
-        // var osbstacle front True lige før?, så kør ligeud indtil obstacle right er væk, så returner til global navigation
-        // var osbstacle front !True lige før så kør ligeud
-        // hugLeft();
+        // A side-only detection leaves the forward path clear.
         break;
  
       case surrounded:
-        // pauseForProximity();
-        // you be fucked! find way out!
-        // This is a last resort, try to get out of the situation
-        // by moving in a random direction ?
-        // backward();
+        stopMotors();
+        oledObstacleAvoidanceInfo("Path blocked", 0);
+        while (state.Front > proximityThresholdFront) {
+          delay(20);
+          state = ReadFilteredProximity();
+        }
         break;
       case pathClear:
         // No obstacles detected, continue with global navigation
         break;
       }
+      return true;
     }
