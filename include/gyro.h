@@ -35,7 +35,7 @@ enum class TurnDirection
     Right = 1
 };
 
-void turnByDirection(TurnDirection direction);
+void turnByDirection(TurnDirection direction, int speed);
 
 // Turns the robot to a target angle using PID control.
 void turnToAnglePID(int targetAngle);

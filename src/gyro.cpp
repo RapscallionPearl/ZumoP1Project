@@ -176,9 +176,9 @@ int16_t getGyroOffset()
 }
 
 // Applies a fixed-speed turn command so callers can update the direction each loop.
-void turnByDirection(TurnDirection direction)
+void turnByDirection(TurnDirection direction, int speed)
 {
-    const int motorCommand = static_cast<int>(TURN_MAX_SPEED);
+    const int motorCommand = static_cast<int>(speed);
 
     switch (direction)
     {
