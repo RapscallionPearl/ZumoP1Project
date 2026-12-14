@@ -30,6 +30,7 @@ namespace
     // Keep the route in program memory so it does not occupy SRAM.
     // Each entry is a relative turn in degrees followed by forward distance in millimetres.
     // Replace this short test route with the route the robot should follow.
+    // minus angles is right and positive is left
     const RouteStep plannedRoute[] PROGMEM =
     {
         {0, 1000},
