@@ -54,8 +54,6 @@ void gyroSetup() {
 
   // Start measuring the turn angle from zero.
   turnSensorReset();
-  display2lines(" Gyro ", " ok ");
-
 }
 
 // Clears the accumulated angle and starts a new elapsed-time interval.
