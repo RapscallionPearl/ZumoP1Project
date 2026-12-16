@@ -1,0 +1,108 @@
+<mxfile host="65bd71144e">
+    <diagram id="xagXGUswOnPHx9IKSxYK" name="Page-1">
+        <mxGraphModel dx="1792" dy="269" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="driveWithencodercorrection (int baseSpeed, float encoderDistanceError)" vertex="1">
+                    <mxGeometry height="80" width="160" x="40" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="driveWithencoder-correctioncontinuous&lt;br&gt;(int baseSpeed)" vertex="1">
+                    <mxGeometry height="80" width="160" x="280" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="updateForwardMovement-Wthencodercorrection&lt;br&gt;(int totalDistance)" vertex="1">
+                    <mxGeometry height="80" width="160" x="520" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="beginFowardObstacle-RampRown&lt;br&gt;(float totalDistance, Float rampDownDistance)" vertex="1">
+                    <mxGeometry height="80" width="160" x="760" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="moveFoward&lt;br&gt;(float distance)" vertex="1">
+                    <mxGeometry height="80" width="160" x="1000" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="moveBackward&lt;br&gt;(float distance)" vertex="1">
+                    <mxGeometry height="80" width="160" x="1240" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="turnByDirection&lt;br&gt;(TurnDirection direction, int speed)" vertex="1">
+                    <mxGeometry height="80" width="160" x="1480" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="turnToAnglePID&lt;br&gt;(int targetAngle)" vertex="1">
+                    <mxGeometry height="80" width="160" x="1720" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-14" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-10" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-11" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="void stopMotors()" vertex="1">
+                    <mxGeometry height="80" width="160" x="-400" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-16" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-11" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-15" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-11" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="motors." vertex="1">
+                    <mxGeometry height="80" width="160" x="-400" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-13" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-12" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-11" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=0;" value="setSpeeds(0, 0)" vertex="1">
+                    <mxGeometry height="80" width="160" x="-200" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="return" vertex="1">
+                    <mxGeometry height="80" width="160" x="-400" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-19" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-17" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-23" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="-560" y="160" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="NameSpace" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-27" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-23" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-26" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-23" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="Constexpr, and variables" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-31" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-26" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-28" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=0;" value="int CalculateRampMoveSpeed&lt;br&gt;(float totalDistance, float distanceTravelled)" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-33" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-28" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-32" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-28" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="float remainingDistance =&lt;br&gt;totalDistance - distanceTravelled" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-35" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-32" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-34" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-32" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="float accelerationScale = 0,0" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-39" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-34" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-40" value="true">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-34" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="if" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-37" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-36" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-34" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-36" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="totalDistance &amp;lt;= moveRampDistance" vertex="1">
+                    <mxGeometry height="80" width="160" x="-440" y="640" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-38" parent="1" style="rhombus;whiteSpace=wrap;html=1;shapeInside=1;" value="if" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="880" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-41" edge="1" parent="1" source="cA30Rb-c7AjMaV-dhNUA-40" style="edgeStyle=none;html=1;" target="cA30Rb-c7AjMaV-dhNUA-38" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="cA30Rb-c7AjMaV-dhNUA-40" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="totalDistance &amp;lt;= moveRampDistance" vertex="1">
+                    <mxGeometry height="80" width="160" x="-640" y="760" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
