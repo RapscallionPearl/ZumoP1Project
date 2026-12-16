@@ -1,0 +1,59 @@
+<mxfile host="65bd71144e">
+    <diagram id="ApwcECzyzaa4NT66sDYp" name="Page-1">
+        <mxGraphModel dx="1357" dy="388" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-3" edge="1" parent="1" source="j65qMz1lon8A2e0HHvWH-1" style="edgeStyle=none;html=1;" target="j65qMz1lon8A2e0HHvWH-2" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=50;" value="Start" vertex="1">
+                    <mxGeometry height="80" width="160" x="40" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-5" edge="1" parent="1" source="j65qMz1lon8A2e0HHvWH-2" style="edgeStyle=none;html=1;" target="j65qMz1lon8A2e0HHvWH-4" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=0;" value="Setup" vertex="1">
+                    <mxGeometry height="80" width="160" x="240" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=0;" value="Loop" vertex="1">
+                    <mxGeometry height="80" width="160" x="440" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-12" edge="1" parent="1" source="j65qMz1lon8A2e0HHvWH-7" style="edgeStyle=none;html=1;" target="j65qMz1lon8A2e0HHvWH-11" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;arcSize=0;" value="gyroSetup" vertex="1">
+                    <mxGeometry height="80" width="160" x="160" y="320" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-10" edge="1" parent="1" source="j65qMz1lon8A2e0HHvWH-8" style="edgeStyle=none;html=1;" target="j65qMz1lon8A2e0HHvWH-7" value="">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-8" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="seriel output&lt;br&gt;&amp;amp;&lt;br&gt;Display info" vertex="1">
+                    <mxGeometry height="80" width="160" x="160" y="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-9" edge="1" parent="1" source="j65qMz1lon8A2e0HHvWH-2" style="endArrow=classic;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;" target="j65qMz1lon8A2e0HHvWH-8" value="">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="280" y="160"/>
+                            <mxPoint x="240" y="160"/>
+                        </Array>
+                        <mxPoint x="260" y="270" as="sourcePoint"/>
+                        <mxPoint x="310" y="220" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-11" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;shapeInside=1;fixedSize=1;" value="Display info&lt;br&gt;&amp;amp;&lt;br&gt;delay(500)" vertex="1">
+                    <mxGeometry height="80" width="160" x="160" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="j65qMz1lon8A2e0HHvWH-13" edge="1" parent="1" source="j65qMz1lon8A2e0HHvWH-11" style="endArrow=classic;html=1;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" target="j65qMz1lon8A2e0HHvWH-2" value="">
+                    <mxGeometry height="50" relative="1" width="50" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="360" y="480"/>
+                        </Array>
+                        <mxPoint x="320" y="370" as="sourcePoint"/>
+                        <mxPoint x="370" y="320" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
